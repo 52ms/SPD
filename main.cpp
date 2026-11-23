@@ -20,6 +20,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// x limit: 0-319
+// y limit 0-239
+
 // Include all the feh libraries so graciusly given to us
 #include "FEHImages.h"
 #include "FEHKeyboard.h"
