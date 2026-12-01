@@ -278,6 +278,7 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
 }
 
 void Game::drawPauseMenu() {
+    if (this->state != Paused) return;
 
 }
 
