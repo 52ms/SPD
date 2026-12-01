@@ -1,8 +1,12 @@
 #ifndef GAME_HPP
 #define GAME_HPP
 
+#include <stdio.h>
+
 #include "FEHLCD.h" // Drawing to screen
 #include "FEHImages.h" // Drawing background
+
+#include "player.hpp"
 
 #ifndef GAME_SCREEN_WIDTH
 #define GAME_SCREEN_WIDTH 320
@@ -20,8 +24,10 @@
 #define GAME_CENTER_Y 120 // (240 / 2)
 #endif
 
-#define CENTER_POS_X(width) ((GAME_SCREEN_WIDTH / 2) - (width / 2))
+#define CENTER_POS_X(width) ((GAME_SCREEN_WIDTH / 2) - (width / 2)) // Returns the X coordinate for a width 
 #define CENTER_POS_Y(height) ((GAME_SCREEN_HEIGHT / 2) - (height / 2))
+
+const int NUM_LEVELS = 12;
 
 typedef enum {
     Menu,
@@ -29,30 +35,40 @@ typedef enum {
     Paused,
 } GameState;
 
+typedef enum {
+    MainMenu,
+    LevelSelect,
+    Stats,
+    Instructions,
+    Credits,
+} GameMenuState;
+
 class Game {
 private:
     FEHImage BG_image;
+    PlayerStats player_stats;
 public:
     Game();
     Game(unsigned int);
 
     GameState state;
+    GameMenuState menu_state;
     unsigned int BG;
     unsigned int width;
     unsigned int height;
 
-    void drawMainMenu();
-    void handleMainMenuActions(float, float, bool);
-
-    void drawLevelSelect();
-    void handleLevelSelectActions(float, float, bool);
+    void drawMenu();
+    void handleMenuActions(float, float, bool);
 
     void drawPauseMenu();
     void handlePauseMenuActions(float, float, bool);
+
+    void updatePlayerStats(PlayerStats);
 };
 
 Game::Game() {
     state = Menu;
+    menu_state = MainMenu;
     BG = 0x000000;
 
     BG_image.Open("./Images/Title_BG.png");
@@ -63,6 +79,7 @@ Game::Game() {
 
 Game::Game(unsigned int BG) {
     state = Menu;
+    menu_state = MainMenu;
     BG = BG;
 
     BG_image.Open("./Images/Title_BG.png");
@@ -71,51 +88,193 @@ Game::Game(unsigned int BG) {
     height = 240;
 }
 
-void Game::drawMainMenu() {
+void Game::drawMenu() {
+    if (this->state != Menu) return;
+
     const int button_width = 160;
     const int button_height = 20;
-    const int BUTTON_SPACING = GAME_SCREEN_HEIGHT / 6;
+    const int BUTTON_SPACING = GAME_SCREEN_HEIGHT / 6; // 40
 
     // Draw Background
     this->BG_image.Draw(0, 0);
 
-    // Play
-    LCD.SetFontColor(0x00ff00);
-    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
-    LCD.WriteAt("Play", CENTER_POS_X(button_width), BUTTON_SPACING);
+    if (this->menu_state == MainMenu) {
+        // Play
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("Play", CENTER_POS_X(button_width), BUTTON_SPACING);
 
-    // Stats
-    LCD.SetFontColor(0x00ff00);
-    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 2, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
-    LCD.WriteAt("View Stats", CENTER_POS_X(button_width), BUTTON_SPACING * 2);
+        // Stats
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 2, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("View Stats", CENTER_POS_X(button_width), BUTTON_SPACING * 2);
 
-    // Instructions
-    LCD.SetFontColor(0x00ff00);
-    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 3, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
-    LCD.WriteAt("Instructions", CENTER_POS_X(button_width), BUTTON_SPACING * 3);
+        // Instructions
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 3, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("Instructions", CENTER_POS_X(button_width), BUTTON_SPACING * 3);
 
-    // Credits
-    LCD.SetFontColor(0x00ff00);
-    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 4, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
-    LCD.WriteAt("Credits", CENTER_POS_X(button_width), BUTTON_SPACING * 4);
+        // Credits
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 4, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("Credits", CENTER_POS_X(button_width), BUTTON_SPACING * 4);
+    } else if (this->menu_state == LevelSelect) {
+        // Levels
+        LCD.SetFontColor(0x006400);
+        LCD.WriteAt("Select a Level", 0, 0);
+
+        // Total levels: 12
+        const int levels_across = 6;
+        const int levels_down = 2;
+
+        const int level_button_width = GAME_SCREEN_WIDTH / (levels_across + 2);
+        const int level_button_height = 30;
+        const int level_button_radius = level_button_height / 2;
+
+        for (int i = 0; i < levels_down; ++i) {
+            for (int j = 0; j < levels_across; ++j) {
+                int pos_x = (level_button_width) * (j + 1) + (level_button_width / 2);
+                int pos_y = (60) + (level_button_height * i * 2) + (level_button_height / 2);
+
+                int level_num = (levels_across * i) + (j + 1);
+                char level_num_print[3];
+                if (level_num < 10) {
+                    level_num_print[0] = '0';
+                    level_num_print[1] = level_num + '0';
+                    level_num_print[2] = '\0';
+                } else {
+                    level_num_print[0] = (level_num / 10) + '0';
+                    level_num_print[1] = (level_num % 10) + '0';
+                    level_num_print[2] = '\0';
+
+                    // printf("%c, %c\n", level_num_print[0], level_num_print[1]);
+                }
+
+
+                LCD.SetFontColor(0x00ff00);
+                LCD.FillCircle(pos_x, pos_y, level_button_radius);
+                LCD.SetFontColor(0xaaaaf8);
+                LCD.WriteAt(level_num_print, pos_x - (level_button_width / 2) + 8, pos_y - (level_button_height / 2) + 6);
+            }
+        }
+
+        // Back Button
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
+    } else if (this->menu_state == Stats) {
+        // Stats
+        LCD.SetFontColor(0x006400);
+        LCD.WriteAt("Stats", 0, 0);
+
+        LCD.SetFontScale(0.5);
+        LCD.WriteRC("Times died: ", 2, 0);
+        LCD.WriteRC(this->player_stats.times_died, 2, 17);
+        LCD.WriteRC("Times jumped: ", 3, 0);
+        LCD.WriteRC(this->player_stats.times_jumped, 3, 17);
+        LCD.WriteRC("Time to Complete: ", 4, 0);
+        LCD.WriteRC(this->player_stats.times_jumped, 4, 17);
+        LCD.WriteRC("Enemies Killed: ", 5, 0);
+        LCD.WriteRC(this->player_stats.enemies_killed, 5, 17);
+        LCD.SetFontScale(1.0);
+
+        // Back Button
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
+    } else if (this->menu_state == Instructions) {
+        // Instructions
+        LCD.SetFontColor(0x006400);
+        LCD.WriteAt("Instructions: ", 0, 0);
+        LCD.WriteAt("WASD to move", 0, 20);
+
+        // Back Button
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
+    } else if (this->menu_state == Credits) {
+        // Credits
+        LCD.SetFontColor(0x006400);
+        LCD.WriteAt("Made by:", 0, 0);
+        LCD.SetFontScale(0.5);
+        LCD.WriteAt("Ian Bosinski and Ryan Willike", 0, 20);
+        LCD.WriteAt("Personal thanks to Claudius and Geminius", 0, 30);
+        LCD.SetFontScale(1.0);
+
+        // Back Button
+        LCD.SetFontColor(0x00ff00);
+        LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
+        LCD.SetFontColor(0xaaaaf8);
+        LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
+    }
 }
 
-void Game::handleMainMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
+void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
+    // Handle button clicks on the menus
+    if (this->state != Menu) return;
 
-}
+    if (is_mouse_down) {
+        const int button_width = 160;
+        const int button_height = 20;
+        const int BUTTON_SPACING = GAME_SCREEN_HEIGHT / 6; // 40
 
-void Game::drawLevelSelect() {
+        const int min_button_x = CENTER_POS_X(button_width);
+        const int max_button_x = CENTER_POS_X(button_width) + button_width;
 
-}
-
-void Game::handleLevelSelectActions(float mouse_x, float mouse_y, bool is_mouse_down) {
-    (void)mouse_x;
-    (void)mouse_y;
-    (void)is_mouse_down;
+        if (this->menu_state == MainMenu) {
+            if (mouse_x >= min_button_x && mouse_y <= max_button_x) {
+                // Detect clicks for:
+                if (mouse_y >= BUTTON_SPACING && mouse_y <= BUTTON_SPACING + button_height) {
+                    // Play Button
+                    this->menu_state = LevelSelect;
+                } else if (mouse_y >= BUTTON_SPACING * 2 && mouse_y <= BUTTON_SPACING * 2 + button_height) {
+                    // Stats
+                    this->menu_state = Stats;
+                } else if (mouse_y >= BUTTON_SPACING * 3 && mouse_y <= BUTTON_SPACING * 3 + button_height) {
+                    // Instructions
+                    this->menu_state = Instructions;
+                } else if (mouse_y >= BUTTON_SPACING * 4 && mouse_y <= BUTTON_SPACING * 4 + button_height) {
+                    // Credits
+                    this->menu_state = Credits;
+                }
+            }
+        } else if (this->menu_state == LevelSelect) {
+            if (mouse_x >= min_button_x && mouse_y <= max_button_x) {
+                // Back button
+                if (mouse_y >= BUTTON_SPACING * 5 && mouse_y <= BUTTON_SPACING * 5 + button_height) {
+                    this->menu_state = MainMenu;
+                }
+            }
+        } else if (this->menu_state == Stats) {
+            if (mouse_x >= min_button_x && mouse_y <= max_button_x) {
+                // Back button
+                if (mouse_y >= BUTTON_SPACING * 5 && mouse_y <= BUTTON_SPACING * 5 + button_height) {
+                    this->menu_state = MainMenu;
+                }
+            }
+        } else if (this->menu_state == Instructions) {
+            if (mouse_x >= min_button_x && mouse_y <= max_button_x) {
+                // Back button
+                if (mouse_y >= BUTTON_SPACING * 5 && mouse_y <= BUTTON_SPACING * 5 + button_height) {
+                    this->menu_state = MainMenu;
+                }
+            }
+        } else if (this->menu_state == Credits) {
+            if (mouse_x >= min_button_x && mouse_y <= max_button_x) {
+                // Back button
+                if (mouse_y >= BUTTON_SPACING * 5 && mouse_y <= BUTTON_SPACING * 5 + button_height) {
+                    this->menu_state = MainMenu;
+                }
+            }
+        }
+    }
 }
 
 void Game::drawPauseMenu() {
@@ -126,6 +285,14 @@ void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_do
     (void)mouse_x;
     (void)mouse_y;
     (void)is_mouse_down;
+}
+
+void Game::updatePlayerStats(PlayerStats stats) {
+    // Copy the player stats so we can draw the stats menu with ease
+    this->player_stats.times_died = stats.times_died;
+    this->player_stats.times_jumped = stats.times_jumped;
+    this->player_stats.time_to_complete = stats.time_to_complete;
+    this->player_stats.enemies_killed = stats.enemies_killed;
 }
 
 #endif  // GAME_HPP

@@ -60,9 +60,9 @@ int main() {
         // --------------------------------------------------------
 
         if (game.state == Menu) {
-            game.drawMainMenu();
+            game.drawMenu();
             updateMouse();
-            game.handleMainMenuActions(mouse_x, mouse_y, is_mouse_down);
+            game.handleMenuActions(mouse_x, mouse_y, is_mouse_down);
         } else if (game.state == Playing) {
             if (Keyboard.isPressed(KEY_W)) {
                 player.move(UP);
@@ -77,10 +77,9 @@ int main() {
                 player.move(RIGHT);
             }
         } else if (game.state == Paused) {
-            updateMouse();
             game.drawPauseMenu();
+            updateMouse();
         }
-
 
         LCD.Update();
     }
