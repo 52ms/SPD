@@ -62,11 +62,12 @@ void Player::move(Direction dir) {
             }
         }
         else if (!isOnGround()) {
-           //does nothing 
+           //does nothing
+           player.drawPlayer(&player.player_image);
         }
         break;
         case DOWN:
-        pos_y -= 2;
+        pos_y += 2;
         break;
         case LEFT:
         pos_x -= 2;
