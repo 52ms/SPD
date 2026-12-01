@@ -51,7 +51,8 @@ bool is_mouse_down = false;
 Player player = Player();
 // We want the main() function to be as debloated as possible
 int main() {
-    //game.state = Playing; test character drawing
+    //game.state = Playing;
+    //test to draw player in playing state
     while (1) {
         LCD.Clear(); // First clear the window so everything can be drawn properly
 
@@ -76,7 +77,7 @@ int main() {
             if (Keyboard.isPressed(KEY_D)) {
                 player.move(RIGHT);
             }
-            player.drawPlayer();
+            player.drawPlayer(&player.player_image);
         } else if (game.state == Paused) {
             game.drawPauseMenu();
             updateMouse();
