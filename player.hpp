@@ -38,7 +38,7 @@ public:
     void move(Direction);
     bool isOnGround();
     bool isOnWall();
-
+    void drawPlayer();
     void handleCollisions();
 };
 
@@ -48,7 +48,6 @@ Player::Player() {
     screen_x = 0;
     screen_y = 0;
     player_image.Open("./Images/stand_right.png"); //open main sprite
-    player_image.Draw(pos_x,pos_y); //draw in start position
     stats = { 0 };
 }
 
@@ -61,5 +60,8 @@ bool Player::isOnGround() {
 }
 bool Player::isOnWall() {
 
+}
+void Player::drawPlayer() {
+    player_image.Draw(pos_x,pos_y); //draw in start position
 }
 #endif  // PLAYER_HPP
