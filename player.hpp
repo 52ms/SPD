@@ -1,10 +1,10 @@
 #ifndef PLAYER_HPP
 #define PLAYER_HPP
-
+#include "FEHLCD.h"
 // #include <stdbool.h> // Probably not needed
 
-#define PLAYER_START_X 0.0
-#define PLAYER_START_Y 0.0
+#define PLAYER_START_X 0
+#define PLAYER_START_Y 0
 
 typedef enum {
     UP,
@@ -23,11 +23,13 @@ typedef struct {
 
 class Player {
 private:
-    double pos_x;
-    double pos_y;
+    int pos_x;
+    int pos_y;
 
-    double screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
-    double screen_y;
+    int screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
+    int screen_y;
+
+    FEHImage player_image; // main player sprite 
 
     PlayerStats stats;
 public:
@@ -43,15 +45,21 @@ public:
 Player::Player() {
     pos_x = PLAYER_START_X;
     pos_y = PLAYER_START_Y;
-
     screen_x = 0;
     screen_y = 0;
-
+    player_image.Open("./Images/stand_right.png"); //open main sprite
+    player_image.Draw(pos_x,pos_y); //draw in start position
     stats = { 0 };
 }
 
 void Player::move(Direction dir) {
-    (void)dir;
-}
 
+
+}
+bool Player::isOnGround() {
+    
+}
+bool Player::isOnWall() {
+
+}
 #endif  // PLAYER_HPP
