@@ -1,7 +1,7 @@
 #ifndef PLAYER_HPP
 #define PLAYER_HPP
 
-#include <stdbool.h>
+// #include <stdbool.h> // Probably not needed
 
 #define PLAYER_START_X 0.0
 #define PLAYER_START_Y 0.0
@@ -15,14 +15,14 @@ typedef enum {
 } Direction;
 
 class Player {
-   private:
+private:
     double pos_x;
     double pos_y;
 
     double screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
     double screen_y;
 
-   public:
+public:
     Player();
 
     void move(Direction);
@@ -35,6 +35,10 @@ class Player {
 Player::Player() {
     pos_x = PLAYER_START_X;
     pos_y = PLAYER_START_Y;
+}
+
+void Player::move(Direction dir) {
+    (void)dir;
 }
 
 #endif  // PLAYER_HPP

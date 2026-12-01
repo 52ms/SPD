@@ -24,12 +24,12 @@
 // y limit 0-239
 
 // Include all the feh libraries so graciusly given to us
-#include "FEHImages.h"
 #include "FEHKeyboard.h"
 #include "FEHLCD.h"
 #include "FEHRandom.h"
 #include "FEHSound.h"
 #include "FEHUtility.h"
+#include "FEHImages.h"
 // #include "tigr.h" // testing :D
 
 // Include the custom libraries
@@ -39,23 +39,59 @@
 #include "player.hpp"
 // Player control: wall jumping, etc.
 #include "world.hpp"
+// Includes loading levels
 // The obstacles and terrain for the player
 
-void updateWindow();  // Used for clearing every frame so we can properly draw to the screen
-void updateWindow();  //
+void updateMouse();  // Used for clearing every frame so we can properly draw to the screen
 
+Game game = Game(); // Contains information about the game state
+float mouse_x = 0, mouse_y = 0;
+bool is_mouse_down = false;
+
+Player player = Player();
+
+// We want the main() function to be as debloated as possible
 int main() {
-    // Window window = Window();
-    // Create a blank window
-    LCD.WriteLine("Hello Wolrd");
     while (1) {
-        // window.update();
+        LCD.Clear(); // First clear the window so everything can be drawn properly
+
+        // --------------------------------------------------------
+        // WARNING: LCD.Touch IS A VERY SLOW AND EXPENSIVE FUNCTION
+        // --------------------------------------------------------
+
+        if (game.state == Menu) {
+            game.drawMainMenu();
+            updateMouse();
+            game.handleMainMenuActions(mouse_x, mouse_y, is_mouse_down);
+        } else if (game.state == Playing) {
+            if (Keyboard.isPressed(KEY_W)) {
+                player.move(UP);
+            }
+            if (Keyboard.isPressed(KEY_A)) {
+                player.move(LEFT);
+            }
+            if (Keyboard.isPressed(KEY_S)) {
+                player.move(DOWN);
+            }
+            if (Keyboard.isPressed(KEY_D)) {
+                player.move(RIGHT);
+            }
+        } else if (game.state == Paused) {
+            updateMouse();
+            game.drawPauseMenu();
+        }
+
+
         LCD.Update();
     }
 
     return 0;
 }
 
-void updateWindow() {
-    // LCD.Clear(game.BG);
+void updateMouse() {
+    if (LCD.Touch(&mouse_x, &mouse_y)) {
+        is_mouse_down = true;
+    } else {
+        is_mouse_down = false;
+    }
 }
