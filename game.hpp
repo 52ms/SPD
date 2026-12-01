@@ -7,16 +7,12 @@ typedef enum {
     Paused,
 } GameState;
 
-// class Game {
-
-// }
-
 class Game {
-   private:
+private:
     GameState state;
     unsigned int BG;
 
-   public:
+public:
     Game();
     Game(unsigned int);
 
@@ -34,6 +30,7 @@ Game::Game(unsigned int BG) {
 }
 
 void Game::drawMainMenu() {
+
 }
 
 void Game::drawPauseMenu() {
