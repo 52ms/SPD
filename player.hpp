@@ -52,7 +52,29 @@ Player::Player() {
 }
 
 void Player::move(Direction dir) {
-
+    switch (dir) {
+        case UP:
+        if (isOnGround()) {
+            for (int i=0;i<6;i++) {
+                for (int j=5;j>=0;j--) {
+                pos_y -= j;
+                }
+            }
+        }
+        else if (!isOnGround()) {
+           //does nothing 
+        }
+        break;
+        case DOWN:
+        pos_y -= 2;
+        break;
+        case LEFT:
+        pos_x -= 2;
+        break;
+        case RIGHT:
+        pos_x += 2;
+        break;
+    }
 
 }
 bool Player::isOnGround() {
