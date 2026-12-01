@@ -63,7 +63,7 @@ void Player::move(Direction dir) {
         }
         else if (!isOnGround()) {
            //does nothing
-           player.drawPlayer(&player.player_image);
+           
         }
         break;
         case DOWN:
