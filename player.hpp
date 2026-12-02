@@ -39,7 +39,7 @@ class Player {
 private:
     int pos_x;
     int pos_y;
-
+    int seleted_sprite;
     int screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
     int screen_y;
     const char* spritePaths[NUMOFSPRITES] = {
@@ -62,13 +62,12 @@ private:
 public:
     Player();
     FEHImage Sprites[NUMOFSPRITES];
-    FEHImage player_image; // main player sprite, public to be able to call anywhere.
     
 
     void move(Direction);
     bool isOnGround();
     bool isOnWall();
-    void drawPlayer(FEHImage *animation_State);
+    void drawPlayer(int desired_sprite);
     void handleCollisions();
 };
 
@@ -121,7 +120,7 @@ bool Player::isOnWall() {
 }
 // drawPlayer takes the FEH image pointer for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
-void Player::drawPlayer(FEHImage *animation_State) {
-    (*animation_State).Draw(pos_x,pos_y); //draw in start position
+void Player::drawPlayer(int desired_sprite) {
+    (Sprites[desired_sprite]).Draw(pos_x,pos_y); //draw in start position
 }
 #endif  // PLAYER_HPP
