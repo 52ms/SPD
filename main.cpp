@@ -77,7 +77,7 @@ int main() {
             if (Keyboard.isPressed(KEY_D)) {
                 player.move(RIGHT);
             }
-            player.drawPlayer(STAND_LEFT);
+            player.drawPlayer((player.selected_sprite));
         } else if (game.state == Paused) {
             game.drawPauseMenu();
             updateMouse();

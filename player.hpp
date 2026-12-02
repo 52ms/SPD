@@ -5,6 +5,12 @@
 
 #define PLAYER_START_X 0
 #define PLAYER_START_Y 0
+
+#define SPRITE_WIDTH 34
+#define SPRITE_HEIGHT 47
+
+#define MOVESPEED 1
+
 typedef enum {
     STAND_LEFT,
     STAND_RIGHT,
@@ -39,9 +45,9 @@ class Player {
 private:
     int pos_x;
     int pos_y;
-    int seleted_sprite;
     int screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
     int screen_y;
+    int last_direction;
     const char* spritePaths[NUMOFSPRITES] = {
         "./Images/stand_left.png",
         "./Images/stand_right.png",
@@ -62,9 +68,10 @@ private:
 public:
     Player();
     FEHImage Sprites[NUMOFSPRITES];
-    
+    int selected_sprite;
 
     void move(Direction);
+    bool isInBounds();
     bool isOnGround();
     bool isOnWall();
     void drawPlayer(int desired_sprite);
@@ -87,11 +94,13 @@ Player::Player() {
 
 void Player::move(Direction dir) {
     switch (dir) {
+        
         case UP:
         if (isOnGround()) {
             for (int i=0;i<6;i++) {
                 for (int j=5;j>=0;j--) {
-                pos_y -= j;
+                pos_y -= MOVESPEED*i;
+                if (!isInBounds()) break; 
                 }
             }
         }
@@ -100,19 +109,59 @@ void Player::move(Direction dir) {
            
         }
         break;
-        case DOWN:
-        pos_y += 2;
+        case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
+        if (!isOnGround()){ // if not on ground, allow movement
+        pos_y += MOVESPEED; //move down
+        
+        if (last_direction==LEFT) {
+        selected_sprite = FALL_LEFT;} // choose falling animation
+        else {selected_sprite = FALL_RIGHT;}
+    }
         break;
-        case LEFT:
-        pos_x -= 2;
+        
+        
+        case LEFT: //moves pos_x to the left, sets it as the last diretion moved, then if out out bounds, breaks execution
+        if (isOnGround()) {
+            selected_sprite = WALK1_LEFT; // if on ground choose walking animation
+            last_direction = LEFT; 
+        }
+        if (!isInBounds()&(last_direction==LEFT)) { // checks if can move left
+            pos_x = 0; // moves back in bounds
+            break; 
+        }
+        else {pos_x -= MOVESPEED;
+            last_direction = LEFT;} //move left
+        
         break;
+
+
+        // right
         case RIGHT:
-        pos_x += 2;
+        if (isOnGround()) {
+            selected_sprite = WALK1_RIGHT; // if on ground choose walking animation
+            last_direction = RIGHT; 
+        }
+        if (!isInBounds()&(last_direction==RIGHT)) {
+            pos_x = 319-SPRITE_WIDTH; // moves back into bounds to prevent being stuck
+            break; // check if can move right
+        } 
+        else {pos_x += MOVESPEED;
+        last_direction = RIGHT;} // move right by movespeed
+        
         break;
     }
 
 }
+bool Player::isInBounds() { // update to x vs y in bounds?
+    if ((pos_x<=320-SPRITE_WIDTH)&(pos_x>=0)&((pos_y>=0)&(pos_y<=240-SPRITE_HEIGHT))) {
+    return true; }
+    else {return false;}
+}
+
+
+
 bool Player::isOnGround() {
+    return true;
     
 }
 bool Player::isOnWall() {
