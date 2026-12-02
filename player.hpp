@@ -5,7 +5,21 @@
 
 #define PLAYER_START_X 0
 #define PLAYER_START_Y 0
-
+typedef enum {
+    STAND_LEFT,
+    STAND_RIGHT,
+    WALK1_LEFT,
+    WALK1_RIGHT,
+    WALK2_LEFT,
+    WALK2_RIGHT,
+    WALK3_LEFT,
+    WALK3_RIGHT,
+    JUMP_LEFT,
+    JUMP_RIGHT,
+    FALL_LEFT,
+    FALL_RIGHT,
+    NUMOFSPRITES
+} spriteIndex;
 typedef enum {
     UP,
     DOWN,
@@ -28,13 +42,29 @@ private:
 
     int screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
     int screen_y;
-
+    const char* spritePaths[NUMOFSPRITES] = {
+        "./Images/stand_left.png",
+        "./Images/stand_right.png",
+        "./Images/walk1_left.png",
+        "./Images/walk1_right.png",
+        "./Images/walk2_left.png",
+        "./Images/walk2_right.png",
+        "./Images/walk3_left.png",
+        "./Images/walk3_right.png",
+        "./Images/jump_left.png",
+        "./Images/jump_right.png",
+        "./Images/fall_left.png",
+        "./Images/fall_right.png"
+    };
    
 
     PlayerStats stats;
 public:
     Player();
+    FEHImage Sprites[NUMOFSPRITES];
     FEHImage player_image; // main player sprite, public to be able to call anywhere.
+    
+
     void move(Direction);
     bool isOnGround();
     bool isOnWall();
@@ -47,8 +77,13 @@ Player::Player() {
     pos_y = PLAYER_START_Y;
     screen_x = 0;
     screen_y = 0;
-    player_image.Open("./Images/stand_right.png"); //open main sprite
     stats = { 0 };
+
+    //opens every sprite image into the Sprites Array
+    for (int i=0;i<NUMOFSPRITES;i++) {
+        Sprites[i].Open(spritePaths[i]);
+    }
+
 }
 
 void Player::move(Direction dir) {
