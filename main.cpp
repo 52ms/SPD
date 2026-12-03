@@ -30,6 +30,7 @@
 #include "FEHSound.h"
 #include "FEHUtility.h"
 #include "FEHImages.h"
+#include "tigr.h"
 // #include "tigr.h" // testing :D
 
 // Include the custom libraries
@@ -41,6 +42,7 @@
 #include "world.hpp"
 // Includes loading levels
 // The obstacles and terrain for the player
+#include "delta_time.hpp"
 
 void updateMouse();  // Used for clearing every frame so we can properly draw to the screen
 
@@ -111,9 +113,12 @@ int main() {
             // Want to draw the player before the pause menu
             player.drawPlayer((player.selected_sprite));
 
+            calcFPS(true);
+
             if (game.state == Paused) {
                 game.drawPauseMenu();
                 updateMouse();
+                game.handlePauseMenuActions(mouse_x, mouse_y, is_mouse_down);
             }
         }
 

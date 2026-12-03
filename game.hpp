@@ -365,9 +365,7 @@ void Game::drawPauseMenu() {
 }
 
 void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
-    (void)mouse_x;
-    (void)mouse_y;
-    (void)is_mouse_down;
+    
 }
 
 void Game::updatePlayerStats(PlayerStats stats) {

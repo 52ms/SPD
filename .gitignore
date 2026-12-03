@@ -1,4 +1,4 @@
-simulator_libraries/
+# simulator_libraries/
 
 # Prerequisites
 *.d
