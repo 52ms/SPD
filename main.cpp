@@ -56,7 +56,7 @@ int main() {
     // game.state = Playing;
     //test to draw player in playing state
 
-    world.load_level(1);
+    world.loadLevel(1);
 
     while (1) {
         LCD.Clear(); // First clear the window so everything can be drawn properly

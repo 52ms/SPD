@@ -18,11 +18,11 @@ private:
     // Remember:
     // names[10][20] has 10 names -- each name has 20 characters
 
-    void free_level_mem();
+    void freeLevelMem();
 public:
     World();
     ~World();
-    void load_level(unsigned int);
+    void loadLevel(unsigned int);
     void draw();
 };
 
@@ -33,10 +33,10 @@ World::World() {
 }
 
 World::~World() {
-    this->free_level_mem();;
+    this->freeLevelMem();;
 }
 
-void World::free_level_mem() {
+void World::freeLevelMem() {
     if (this->level_dat == NULL) return;
 
     for (unsigned int i = 0; i < level_y_size; ++i) {
@@ -53,7 +53,8 @@ void World::free_level_mem() {
     this->level_dat = NULL;
 }
 
-void World::load_level(unsigned int level_num) {
+// Note when loading levels, the width of the level depends on the number of characters in the first line
+void World::loadLevel(unsigned int level_num) {
     // Clamp
     if (level_num < 1) level_num = 1;
     if (level_num > 12) level_num = 12;
@@ -77,23 +78,38 @@ void World::load_level(unsigned int level_num) {
     int c;
     uint32_t i = 0;
     while ((c = getc(file)) != EOF) {
+        if (i == bytes_amount - 1) {
+            ++i;
+            break;
+        }
         file_data[i] = (char)c;
         ++i;
     }
+    file_data[i] = '\0'; // Marker of the end
 
     // Free the old mem if needed
-    this->free_level_mem();
+    this->freeLevelMem();
 
     // Calculate the width and height of the level in the file
-    bool did_find_new_line = false;
+    // We want to calculate the width of the "ground" aka the bottom line of chars
+    uint32_t last_index_update = 0;
+    uint32_t index_end = 0;
     for (uint32_t i = 0; i < bytes_amount; ++i) {
         if (file_data[i] == '\n') {
             ++this->level_y_size;
-        } else {
-            if (!did_find_new_line) ++this->level_x_size;
+            last_index_update = i;
+        } else if (file_data[i] == '\0') {
+            index_end = i;
+            printf("Found end of file at i = %d\n", i);
+            break;
         }
     }
     ++this->level_y_size; // Because no newline character at the end
+    // Now we scan for the width of the bottom line
+    this->level_x_size = index_end - (last_index_update + 1);
+
+    printf("Level size x: %d\n", this->level_x_size);
+    printf("Level size y: %d\n", this->level_y_size);
 
     // Allocate the level data
     this->level_dat = (char**)malloc(sizeof(char*) * this->level_y_size);
@@ -107,25 +123,28 @@ void World::load_level(unsigned int level_num) {
         if (this->level_dat[i] == NULL) {
             printf("Error: In function World::load_level: Unable to allocate memory for level_dat[%d]\n", i);
             free(file_data);
-            this->free_level_mem();
+            this->freeLevelMem();
             return;
         }
     }
 
     // Copy the level data
-    // We want to inver the y axis
-    uint32_t j = 0;
-    // for (unsigned int y = this->level_y_size - 1; y >= 0; --y) {
-    //     for (unsigned int x = 0; x < this->level_x_size; ++x) {
-    //         this->level_dat[y][x] = file_data[j];
-    //         ++j;
-    //     }
-    // }
+    uint32_t j = 0; // i is already used
 
     for (unsigned int y = 0; y < this->level_y_size; ++y) {
         for (unsigned int x = 0; x < this->level_x_size; ++x) {
-            this->level_dat[y][x] = file_data[j];
-            ++j;
+            if (file_data[j] == '\n') {
+                ++j;
+                // Fill the rest of the X row with 
+                while (x < this->level_x_size) {
+                    this->level_dat[y][x] = ' ';
+                    ++x;
+                }
+            } else {
+                this->level_dat[y][x] = file_data[j];
+                // printf("%c", this->level_dat[x][y]);
+                ++j;
+            }
         }
     }
 
