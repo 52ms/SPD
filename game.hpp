@@ -296,7 +296,7 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
 
             int button_num = button_num_x + (levels_across * (button_num_y - 1));
 
-            this->level_to_load = this->level_to_load;
+            this->level_to_load = button_num;
             this->state = Playing;
 
             // printf("Button num: %d\n", button_num);
@@ -328,6 +328,40 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
 void Game::drawPauseMenu() {
     if (this->state != Paused) return;
 
+    const int pause_menu_width = 240;
+    const int pause_menu_height = 220;
+
+    const int button_width = 160;
+    const int button_height = 20;
+    const int BUTTON_SPACING = GAME_SCREEN_HEIGHT / 6; // 40
+
+    // Draw pause menu rectange
+    LCD.SetFontColor(0xaaaaf8);
+    LCD.FillRectangle(CENTER_POS_X(pause_menu_width), CENTER_POS_Y(pause_menu_height), pause_menu_width, pause_menu_height);
+
+    // Resume button
+    LCD.SetFontColor(0x00ff00);
+    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING, button_width, button_height);
+    LCD.SetFontColor(0xaaaaf8);
+    LCD.WriteAt("Resume", CENTER_POS_X(button_width), BUTTON_SPACING);
+
+    // Stats
+    LCD.SetFontColor(0x00ff00);
+    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 2, button_width, button_height);
+    LCD.SetFontColor(0xaaaaf8);
+    LCD.WriteAt("View Stats", CENTER_POS_X(button_width), BUTTON_SPACING * 2);
+
+    // Stats
+    LCD.SetFontColor(0x00ff00);
+    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 3, button_width, button_height);
+    LCD.SetFontColor(0xaaaaf8);
+    LCD.WriteAt("Defenestrate", CENTER_POS_X(button_width), BUTTON_SPACING * 3);
+
+    // Main Menu
+    LCD.SetFontColor(0x00ff00);
+    LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 4, button_width, button_height);
+    LCD.SetFontColor(0xaaaaf8);
+    LCD.WriteAt("Main Menu", CENTER_POS_X(button_width), BUTTON_SPACING * 4);
 }
 
 void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {

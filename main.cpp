@@ -75,6 +75,21 @@ int main() {
 
             world.draw();
 
+            static bool is_esc_pressed = false;
+            if (Keyboard.isPressed(KEY_ESCAPE) && !is_esc_pressed) {
+                // Swap paused and playing
+                if (game.state == Playing) {
+                    game.state = Paused;
+                } else if (game.state == Paused) {
+                    game.state = Playing;
+                }
+
+                // Wait till unpressed
+                is_esc_pressed = true;
+            } else if (!Keyboard.isPressed(KEY_ESCAPE)) {
+                is_esc_pressed = false;
+            }
+
             if (game.state != Paused) {
                 if (Keyboard.isPressed(KEY_W)) {
                     player.move(UP);
@@ -91,12 +106,15 @@ int main() {
                 if (!Keyboard.isPressed(KEY_W) && !Keyboard.isPressed(KEY_A) && !Keyboard.isPressed(KEY_S) && !Keyboard.isPressed(KEY_D)) {
                     player.move(STAND);
                 }
-            } else if (game.state == Paused) {
+            }
+
+            // Want to draw the player before the pause menu
+            player.drawPlayer((player.selected_sprite));
+
+            if (game.state == Paused) {
                 game.drawPauseMenu();
                 updateMouse();
             }
-
-            player.drawPlayer((player.selected_sprite));
         }
 
         LCD.Update();

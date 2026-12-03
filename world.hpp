@@ -148,7 +148,7 @@ void World::loadLevel(unsigned int level_num) {
         }
     }
 
-    printf("First: %c\n", this->level_dat[0][0]);
+    // printf("First: %c\n", this->level_dat[0][0]);
 
     // Free the allocated memory
     free(file_data);
