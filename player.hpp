@@ -134,36 +134,30 @@ void Player::move(Direction dir) {
         break;
 
 
-    case LEFT: //moves pos_x to the left, sets it as the last diretion moved, then if out out bounds, breaks execution
+    case LEFT: // moves pos_x to the left and clamps to the left edge
         if (isOnGround()) {
             selected_sprite = WALK1_LEFT; // if on ground choose walking animation
             last_direction = LEFT;
         }
-        if (!isInBounds() && (last_direction == LEFT)) { // checks if can move left
-            pos_x = 0; // moves back in bounds
-            break;
-        } else {
-            pos_x -= MOVESPEED;
-            last_direction = LEFT;
-        } //move left
-
+        pos_x -= MOVESPEED;
+        if (pos_x < 0) {
+            pos_x = 0;
+        }
+        last_direction = LEFT;
         break;
 
 
         // right
-    case RIGHT:
+    case RIGHT: // moves pos_x to the right and clamps to the right edge
         if (isOnGround()) {
             selected_sprite = WALK1_RIGHT; // if on ground choose walking animation
             last_direction = RIGHT;
         }
-        if (!isInBounds() && (last_direction == RIGHT)) {
-            pos_x = 319 - SPRITE_WIDTH; // moves back into bounds to prevent being stuck
-            break; // check if can move right
-        } else {
-            pos_x += MOVESPEED;
-            last_direction = RIGHT;
-        } // move right by movespeed
-
+        pos_x += MOVESPEED;
+        if (pos_x > 320 - SPRITE_WIDTH) {
+            pos_x = 320 - SPRITE_WIDTH;
+        }
+        last_direction = RIGHT;
         break;
 
 
