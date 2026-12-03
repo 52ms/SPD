@@ -32,6 +32,7 @@ typedef enum {
     DOWN,
     LEFT,
     RIGHT,
+    STAND,
     // No front or back moving bc this is 2d, not 3d
 } Direction;
 
@@ -152,10 +153,18 @@ void Player::move(Direction dir) {
         } // move right by movespeed
 
         break;
+
+
+        case STAND:
+        if (last_direction==RIGHT) {
+            selected_sprite = STAND_RIGHT;
+        }
+        else {selected_sprite = STAND_LEFT;}
+        break;
     }
 
 }
-bool Player::isInBounds() { // update to x vs y in bounds?
+bool Player::isInBounds() {
     if ((pos_x <= 320 - SPRITE_WIDTH) & (pos_x >= 0) & ((pos_y >= 0) & (pos_y <= 240 - SPRITE_HEIGHT))) {
         return true;
     } else { return false; }
@@ -164,13 +173,13 @@ bool Player::isInBounds() { // update to x vs y in bounds?
 
 
 bool Player::isOnGround() {
-    return true;
+    return true; // testing purposes
 
 }
 bool Player::isOnWall() {
-
+    return false;
 }
-// drawPlayer takes the FEH image pointer for the animation state to draw the character as.
+// drawPlayer takes the FEH image for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
 void Player::drawPlayer(int desired_sprite) {
     (Sprites[desired_sprite]).Draw(pos_x, pos_y); //draw in start position

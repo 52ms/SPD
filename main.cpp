@@ -53,7 +53,7 @@ World world = World();
 
 // We want the main() function to be as debloated as possible
 int main() {
-    //game.state = Playing;
+    game.state = Playing;
     //test to draw player in playing state
 
     world.load_level(1);
@@ -82,6 +82,7 @@ int main() {
             if (Keyboard.isPressed(KEY_D)) {
                 player.move(RIGHT);
             }
+            else {player.move(STAND);}
             player.drawPlayer((player.selected_sprite));
         } else if (game.state == Paused) {
             game.drawPauseMenu();
