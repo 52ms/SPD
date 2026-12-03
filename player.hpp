@@ -26,6 +26,7 @@ typedef enum {
     FALL_RIGHT,
     NUMOFSPRITES
 } spriteIndex;
+
 typedef enum {
     UP,
     DOWN,
@@ -62,7 +63,7 @@ private:
         "./Images/fall_left.png",
         "./Images/fall_right.png"
     };
-   
+
 
     PlayerStats stats;
 public:
@@ -86,7 +87,7 @@ Player::Player() {
     stats = { 0 };
 
     //opens every sprite image into the Sprites Array
-    for (int i=0;i<NUMOFSPRITES;i++) {
+    for (int i = 0;i < NUMOFSPRITES;i++) {
         Sprites[i].Open(spritePaths[i]);
     }
 
@@ -94,75 +95,77 @@ Player::Player() {
 
 void Player::move(Direction dir) {
     switch (dir) {
-        
-        case UP:
+
+    case UP:
         if (isOnGround()) {
-            for (int i=0;i<6;i++) {
-                for (int j=5;j>=0;j--) {
-                pos_y -= MOVESPEED*i;
-                if (!isInBounds()) break; 
+            for (int i = 0;i < 6;i++) {
+                for (int j = 5;j >= 0;j--) {
+                    pos_y -= MOVESPEED * i;
+                    if (!isInBounds()) break;
                 }
             }
-        }
-        else if (!isOnGround()) {
-           //does nothing
-           
+        } else if (!isOnGround()) {
+            //does nothing
+
         }
         break;
-        case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
-        if (!isOnGround()){ // if not on ground, allow movement
-        pos_y += MOVESPEED; //move down
-        
-        if (last_direction==LEFT) {
-        selected_sprite = FALL_LEFT;} // choose falling animation
-        else {selected_sprite = FALL_RIGHT;}
-    }
+    case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
+        if (!isOnGround()) { // if not on ground, allow movement
+            pos_y += MOVESPEED; //move down
+
+            if (last_direction == LEFT) {
+                selected_sprite = FALL_LEFT;
+            } // choose falling animation
+            else { selected_sprite = FALL_RIGHT; }
+        }
         break;
-        
-        
-        case LEFT: //moves pos_x to the left, sets it as the last diretion moved, then if out out bounds, breaks execution
+
+
+    case LEFT: //moves pos_x to the left, sets it as the last diretion moved, then if out out bounds, breaks execution
         if (isOnGround()) {
             selected_sprite = WALK1_LEFT; // if on ground choose walking animation
-            last_direction = LEFT; 
+            last_direction = LEFT;
         }
-        if (!isInBounds()&(last_direction==LEFT)) { // checks if can move left
+        if (!isInBounds() & (last_direction == LEFT)) { // checks if can move left
             pos_x = 0; // moves back in bounds
-            break; 
-        }
-        else {pos_x -= MOVESPEED;
-            last_direction = LEFT;} //move left
-        
+            break;
+        } else {
+            pos_x -= MOVESPEED;
+            last_direction = LEFT;
+        } //move left
+
         break;
 
 
         // right
-        case RIGHT:
+    case RIGHT:
         if (isOnGround()) {
             selected_sprite = WALK1_RIGHT; // if on ground choose walking animation
-            last_direction = RIGHT; 
+            last_direction = RIGHT;
         }
-        if (!isInBounds()&(last_direction==RIGHT)) {
-            pos_x = 319-SPRITE_WIDTH; // moves back into bounds to prevent being stuck
+        if (!isInBounds() & (last_direction == RIGHT)) {
+            pos_x = 319 - SPRITE_WIDTH; // moves back into bounds to prevent being stuck
             break; // check if can move right
-        } 
-        else {pos_x += MOVESPEED;
-        last_direction = RIGHT;} // move right by movespeed
-        
+        } else {
+            pos_x += MOVESPEED;
+            last_direction = RIGHT;
+        } // move right by movespeed
+
         break;
     }
 
 }
 bool Player::isInBounds() { // update to x vs y in bounds?
-    if ((pos_x<=320-SPRITE_WIDTH)&(pos_x>=0)&((pos_y>=0)&(pos_y<=240-SPRITE_HEIGHT))) {
-    return true; }
-    else {return false;}
+    if ((pos_x <= 320 - SPRITE_WIDTH) & (pos_x >= 0) & ((pos_y >= 0) & (pos_y <= 240 - SPRITE_HEIGHT))) {
+        return true;
+    } else { return false; }
 }
 
 
 
 bool Player::isOnGround() {
     return true;
-    
+
 }
 bool Player::isOnWall() {
 
@@ -170,6 +173,6 @@ bool Player::isOnWall() {
 // drawPlayer takes the FEH image pointer for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
 void Player::drawPlayer(int desired_sprite) {
-    (Sprites[desired_sprite]).Draw(pos_x,pos_y); //draw in start position
+    (Sprites[desired_sprite]).Draw(pos_x, pos_y); //draw in start position
 }
 #endif  // PLAYER_HPP

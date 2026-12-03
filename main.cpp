@@ -49,10 +49,15 @@ float mouse_x = 0, mouse_y = 0;
 bool is_mouse_down = false;
 
 Player player = Player();
+World world = World();
+
 // We want the main() function to be as debloated as possible
 int main() {
     //game.state = Playing;
     //test to draw player in playing state
+
+    world.load_level(1);
+
     while (1) {
         LCD.Clear(); // First clear the window so everything can be drawn properly
 
