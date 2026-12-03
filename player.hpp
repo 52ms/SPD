@@ -4,7 +4,7 @@
 // #include <stdbool.h> // Probably not needed
 
 #define PLAYER_START_X 0
-#define PLAYER_START_Y 0
+#define PLAYER_START_Y 80
 
 #define SPRITE_WIDTH 34
 #define SPRITE_HEIGHT 47
@@ -78,6 +78,7 @@ public:
     bool isOnGround();
     bool isOnWall();
     void drawPlayer(int desired_sprite);
+    void updateAnimation();
     void handleCollisions();
 };
 
@@ -87,7 +88,8 @@ Player::Player() {
     screen_x = 0;
     screen_y = 0;
     stats = { 0 };
-
+    selected_sprite = 0;
+    last_direction = RIGHT;
     //opens every sprite image into the Sprites Array
     for (int i = 0;i < NUMOFSPRITES;i++) {
         Sprites[i].Open(spritePaths[i]);
@@ -100,10 +102,19 @@ void Player::move(Direction dir) {
 
     case UP:
         if (isOnGround()) {
-            for (int i = 0;i < 6;i++) {
-                for (int j = 5;j >= 0;j--) {
-                    pos_y -= MOVESPEED * i;
-                    if (!isInBounds()) break;
+
+            for (int i = 0;i < 3;i++) {
+                //next animation step
+
+                for (int j = 3;j >= 0;j--) {
+                    pos_y -= MOVESPEED + i;
+                    if (!isInBounds()) {
+                        pos_y = 0;
+                        break; }
+                    if (last_direction==RIGHT) {
+                        selected_sprite = JUMP_RIGHT; }
+                    else {selected_sprite = JUMP_LEFT;}
+                        
                 }
             }
         } else if (!isOnGround()) {
@@ -128,7 +139,7 @@ void Player::move(Direction dir) {
             selected_sprite = WALK1_LEFT; // if on ground choose walking animation
             last_direction = LEFT;
         }
-        if (!isInBounds() & (last_direction == LEFT)) { // checks if can move left
+        if (!isInBounds() && (last_direction == LEFT)) { // checks if can move left
             pos_x = 0; // moves back in bounds
             break;
         } else {
@@ -145,7 +156,7 @@ void Player::move(Direction dir) {
             selected_sprite = WALK1_RIGHT; // if on ground choose walking animation
             last_direction = RIGHT;
         }
-        if (!isInBounds() & (last_direction == RIGHT)) {
+        if (!isInBounds() && (last_direction == RIGHT)) {
             pos_x = 319 - SPRITE_WIDTH; // moves back into bounds to prevent being stuck
             break; // check if can move right
         } else {
@@ -161,11 +172,15 @@ void Player::move(Direction dir) {
             selected_sprite = STAND_RIGHT;
         } else { selected_sprite = STAND_LEFT; }
         break;
+
+        default:
+        std::cout << "Error in move";
+
     }
 
 }
 bool Player::isInBounds() {
-    if ((pos_x <= 320 - SPRITE_WIDTH) & (pos_x >= 0) & ((pos_y >= 0) & (pos_y <= 240 - SPRITE_HEIGHT))) {
+    if ((pos_x <= 320 - SPRITE_WIDTH) && (pos_x >= 0) && ((pos_y >= 0) && (pos_y <= 240 - SPRITE_HEIGHT))) {
         return true;
     } else { return false; }
 }
@@ -173,6 +188,8 @@ bool Player::isInBounds() {
 
 
 bool Player::isOnGround() {
+    
+    
     return true; // testing purposes
 
 }
