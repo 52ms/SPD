@@ -58,6 +58,8 @@ public:
     unsigned int width;
     unsigned int height;
 
+    int level_to_load;
+
     void drawMenu();
     void handleMenuActions(float, float, bool);
 
@@ -76,6 +78,8 @@ Game::Game() {
 
     width = 320;
     height = 240;
+
+    level_to_load = -1;
 }
 
 Game::Game(unsigned int BG) {
@@ -87,6 +91,8 @@ Game::Game(unsigned int BG) {
 
     width = 320;
     height = 240;
+
+    level_to_load = -1;
 }
 
 void Game::drawMenu() {
@@ -261,8 +267,6 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
             const int level_button_height = 30;
             const int level_button_radius = level_button_height / 2;
 
-            int level_select = 0;
-
             // Detect which level is being clicked
             const int min_button_x_pos = level_button_width + level_button_radius / 4;
             const int max_button_x_pos = level_button_width * 7 - level_button_radius / 4;
@@ -291,8 +295,8 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
             }
 
             int button_num = button_num_x + (levels_across * (button_num_y - 1));
-            level_select = button_num;
 
+            this->level_to_load = this->level_to_load;
             this->state = Playing;
 
             // printf("Button num: %d\n", button_num);
@@ -338,6 +342,7 @@ void Game::updatePlayerStats(PlayerStats stats) {
     this->player_stats.times_jumped = stats.times_jumped;
     this->player_stats.time_to_complete = stats.time_to_complete;
     this->player_stats.enemies_killed = stats.enemies_killed;
+    this->player_stats.levels_unlocked = stats.levels_unlocked;
 }
 
 #endif  // GAME_HPP

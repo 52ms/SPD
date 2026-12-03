@@ -56,8 +56,6 @@ int main() {
     // game.state = Playing;
     //test to draw player in playing state
 
-    world.loadLevel(1);
-
     while (1) {
         LCD.Clear(); // First clear the window so everything can be drawn properly
 
@@ -69,26 +67,36 @@ int main() {
             game.drawMenu();
             updateMouse();
             game.handleMenuActions(mouse_x, mouse_y, is_mouse_down);
-        } else if (game.state == Playing) {
-            if (Keyboard.isPressed(KEY_W)) {
-                player.move(UP);
+        } else if (game.state == Playing || game.state == Paused) {
+            if (game.level_to_load > 0) {
+                world.loadLevel(game.level_to_load);
+                game.level_to_load = -1;
             }
-            if (Keyboard.isPressed(KEY_A)) {
-                player.move(LEFT);
+
+            world.draw();
+
+            if (game.state != Paused) {
+                if (Keyboard.isPressed(KEY_W)) {
+                    player.move(UP);
+                }
+                if (Keyboard.isPressed(KEY_A)) {
+                    player.move(LEFT);
+                }
+                if (Keyboard.isPressed(KEY_S)) {
+                    player.move(DOWN);
+                }
+                if (Keyboard.isPressed(KEY_D)) {
+                    player.move(RIGHT);
+                }
+                if (!Keyboard.isPressed(KEY_W) && !Keyboard.isPressed(KEY_A) && !Keyboard.isPressed(KEY_S) && !Keyboard.isPressed(KEY_D)) {
+                    player.move(STAND);
+                }
+            } else if (game.state == Paused) {
+                game.drawPauseMenu();
+                updateMouse();
             }
-            if (Keyboard.isPressed(KEY_S)) {
-                player.move(DOWN);
-            }
-            if (Keyboard.isPressed(KEY_D)) {
-                player.move(RIGHT);
-            }
-            if (!Keyboard.isPressed(KEY_W) && !Keyboard.isPressed(KEY_A) && !Keyboard.isPressed(KEY_S) && !Keyboard.isPressed(KEY_D)) {
-                player.move(STAND);
-            }
+
             player.drawPlayer((player.selected_sprite));
-        } else if (game.state == Paused) {
-            game.drawPauseMenu();
-            updateMouse();
         }
 
         LCD.Update();

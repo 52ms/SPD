@@ -41,6 +41,7 @@ typedef struct {
     int times_jumped;
     double time_to_complete;
     int enemies_killed;
+    int levels_unlocked;
 } PlayerStats;
 
 class Player {

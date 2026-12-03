@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <string>
 
-#include "FEHLCD.h"
+#include "FEHLCD.h" // Drawing
 
 class World {
 private:
@@ -155,7 +155,13 @@ void World::loadLevel(unsigned int level_num) {
 }
 
 void World::draw() {
+    if (this->level_dat == NULL) {
+        printf("Error: In function World::draw: level data not loaded\n");
+        return;
+    }
 
+    LCD.SetFontColor(0xaaaaf8);
+    LCD.FillRectangle(0, 230, 100, 10);
 }
 
 #endif  // WORLD_HPP
