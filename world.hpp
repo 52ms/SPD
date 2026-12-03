@@ -58,7 +58,7 @@ void World::load_level(unsigned int level_num) {
     if (level_num < 1) level_num = 1;
     if (level_num > 12) level_num = 12;
 
-    std::string file_path = "/Levels/lvl" + std::to_string(level_num);
+    std::string file_path = "./Levels/lvl" + std::to_string(level_num) + ".txt";
     FILE* file = fopen(file_path.c_str(), "r");
 
     if (file == NULL) {
@@ -66,11 +66,13 @@ void World::load_level(unsigned int level_num) {
         return;
     }
 
-    printf("Test\n");
-
     // Load the file
     const uint32_t bytes_amount = 1024 * 512;
     char* file_data = (char*)malloc(sizeof(char) * bytes_amount); // 512kb
+    if (file_data == NULL) {
+        printf("Error: In function World::load_level: Unable to allocate memory for file_data\n");
+        return;
+    }
 
     int c;
     uint32_t i = 0;
@@ -95,15 +97,33 @@ void World::load_level(unsigned int level_num) {
 
     // Allocate the level data
     this->level_dat = (char**)malloc(sizeof(char*) * this->level_y_size);
+    if (this->level_dat == NULL) {
+        printf("Error: In function World::load_level: Unable to allocate memory for level_dat\n");
+        free(file_data);
+        return;
+    }
     for (unsigned int i = 0; i < this->level_y_size; ++i) {
         this->level_dat[i] = (char*)malloc(sizeof(char) * this->level_x_size);
+        if (this->level_dat[i] == NULL) {
+            printf("Error: In function World::load_level: Unable to allocate memory for level_dat[%d]\n", i);
+            free(file_data);
+            this->free_level_mem();
+            return;
+        }
     }
 
     // Copy the level data
     // We want to inver the y axis
     uint32_t j = 0;
-    for (unsigned int y = this->level_y_size - 1; i >= 0; --i) {
-        for (unsigned int x = 0; x < this->level_x_size; ++i) {
+    // for (unsigned int y = this->level_y_size - 1; y >= 0; --y) {
+    //     for (unsigned int x = 0; x < this->level_x_size; ++x) {
+    //         this->level_dat[y][x] = file_data[j];
+    //         ++j;
+    //     }
+    // }
+
+    for (unsigned int y = 0; y < this->level_y_size; ++y) {
+        for (unsigned int x = 0; x < this->level_x_size; ++x) {
             this->level_dat[y][x] = file_data[j];
             ++j;
         }

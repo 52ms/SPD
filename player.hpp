@@ -45,8 +45,8 @@ typedef struct {
 
 class Player {
 private:
-    int pos_x;
-    int pos_y;
+    int pos_x; // Left x pos
+    int pos_y; // Feet pos
     int screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
     int screen_y;
     int last_direction;
@@ -155,11 +155,10 @@ void Player::move(Direction dir) {
         break;
 
 
-        case STAND:
-        if (last_direction==RIGHT) {
+    case STAND:
+        if (last_direction == RIGHT) {
             selected_sprite = STAND_RIGHT;
-        }
-        else {selected_sprite = STAND_LEFT;}
+        } else { selected_sprite = STAND_LEFT; }
         break;
     }
 

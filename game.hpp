@@ -2,6 +2,7 @@
 #define GAME_HPP
 
 #include <stdio.h>
+#include <math.h>
 
 #include "FEHLCD.h" // Drawing to screen
 #include "FEHImages.h" // Drawing background
@@ -252,6 +253,49 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
                     this->menu_state = MainMenu;
                 }
             }
+
+            const int levels_across = 6;
+            const int levels_down = 2;
+
+            const int level_button_width = GAME_SCREEN_WIDTH / (levels_across + 2);
+            const int level_button_height = 30;
+            const int level_button_radius = level_button_height / 2;
+
+            int level_select = 0;
+
+            // Detect which level is being clicked
+            const int min_button_x_pos = level_button_width + level_button_radius / 4;
+            const int max_button_x_pos = level_button_width * 7 - level_button_radius / 4;
+
+            const int min_button_y_pos = (60);
+            const int max_button_y_pos = (60) + (3 * level_button_height);
+
+            // Skip out of bounds
+            if (mouse_x < min_button_x_pos || mouse_x > max_button_x_pos) return;
+            if (mouse_y < min_button_y_pos || mouse_y > max_button_y_pos) return;
+
+            float exact_button_num_x = (mouse_x - (level_button_width)) / level_button_width;
+            float remainder_x = fmodf(exact_button_num_x, 1.0);
+            // Skip middle part between buttons
+            if (remainder_x < 0.125f || remainder_x > 0.9f) return;
+            int button_num_x = exact_button_num_x + 1;
+
+            float exact_button_num_y = (mouse_y - 60 - (level_button_height / 2)) / (2 * level_button_height) + 0.25f;
+            int button_num_y = 0;
+            if (exact_button_num_y >= 0.0f && exact_button_num_y < 0.5f) {
+                button_num_y = 1;
+            } else if (exact_button_num_y >= 1.0f && exact_button_num_y <= 1.5f) {
+                button_num_y = 2;
+            } else {
+                return;
+            }
+
+            int button_num = button_num_x + (levels_across * (button_num_y - 1));
+            level_select = button_num;
+
+            this->state = Playing;
+
+            // printf("Button num: %d\n", button_num);
         } else if (this->menu_state == Stats) {
             if (mouse_x >= min_button_x && mouse_y <= max_button_x) {
                 // Back button
