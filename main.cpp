@@ -53,6 +53,7 @@ bool is_mouse_down = false;
 Player player = Player();
 World world = World();
 
+// test
 // We want the main() function to be as debloated as possible
 int main() {
     // game.state = Playing;
