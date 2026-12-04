@@ -329,7 +329,7 @@ void Game::drawPauseMenu() {
     if (this->state != Paused) return;
 
     const int pause_menu_width = 240;
-    const int pause_menu_height = 220;
+    const int pause_menu_height = 180;
 
     const int button_width = 160;
     const int button_height = 20;
@@ -337,7 +337,7 @@ void Game::drawPauseMenu() {
 
     // Draw pause menu rectange
     LCD.SetFontColor(0xaaaaf8);
-    LCD.FillRectangle(CENTER_POS_X(pause_menu_width), CENTER_POS_Y(pause_menu_height), pause_menu_width, pause_menu_height);
+    LCD.FillRectangle(CENTER_POS_X(pause_menu_width), CENTER_POS_Y(pause_menu_height) - 10, pause_menu_width, pause_menu_height);
 
     // Resume button
     LCD.SetFontColor(0x00ff00);
@@ -365,7 +365,37 @@ void Game::drawPauseMenu() {
 }
 
 void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
-    
+    if (this->state != Paused) return;
+
+    if (is_mouse_down) {
+        const int button_width = 160;
+        const int button_height = 20;
+        const int BUTTON_SPACING = GAME_SCREEN_HEIGHT / 6; // 40
+
+        const int min_button_x = CENTER_POS_X(button_width);
+        const int max_button_x = CENTER_POS_X(button_width) + button_width;
+
+        if (mouse_x >= min_button_x && mouse_y <= max_button_x) {
+            if (mouse_y >= BUTTON_SPACING && mouse_y <= BUTTON_SPACING + button_height) {
+                // Resume
+                this->state = Playing;
+            } else if (mouse_y >= BUTTON_SPACING * 2 && mouse_y <= BUTTON_SPACING * 2 + button_height) {
+                // Stats
+                this->state = Menu;
+                this->menu_state = Stats;
+            } else if (mouse_y >= BUTTON_SPACING * 3 && mouse_y <= BUTTON_SPACING * 3 + button_height) {
+                // Defenestrate
+
+                // Crash program :p
+                int* jumpoffabridge = NULL;
+                *jumpoffabridge = 0;
+            } else if (mouse_y >= BUTTON_SPACING * 4 && mouse_y <= BUTTON_SPACING * 4 + button_height) {
+                // Main Menu
+                this->state = Menu;
+                this->menu_state = MainMenu;
+            }
+        }
+    }
 }
 
 void Game::updatePlayerStats(PlayerStats stats) {
