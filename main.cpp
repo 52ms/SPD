@@ -101,9 +101,11 @@ int main() {
 
                 if (up) {
                     player.move(UP);
+                    player.animationDirection = UP;
                 }
                 if (down) {
                     player.move(DOWN);
+                    player.animationDirection = DOWN;
                 }
                 if (left && !right) {
                     player.move(LEFT);

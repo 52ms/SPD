@@ -42,3 +42,4 @@
 # Project specific
 game
 
+.vscode/c_cpp_properties.json

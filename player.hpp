@@ -154,7 +154,7 @@ void Player::move(Direction dir) {
 
     case LEFT: // moves pos_x to the left and clamps to the left edge
         if (isOnGround()) {
-            selected_sprite = WALK1_LEFT; // if on ground choose walking animation
+            updateAnimation(timeNow); // if on ground choose walking animation
         }
         pos_x -= MOVESPEED;
         if (pos_x < 0) {
@@ -167,7 +167,7 @@ void Player::move(Direction dir) {
         // right
     case RIGHT: // moves pos_x to the right and clamps to the right edge
         if (isOnGround()) {
-            selected_sprite = WALK1_RIGHT; // if on ground choose walking animation
+            updateAnimation(timeNow); // if on ground choose walking animation
         }
         pos_x += MOVESPEED;
         if (pos_x > 320 - SPRITE_WIDTH) { // keeps playr on screen
@@ -214,12 +214,21 @@ void Player::drawPlayer(int desired_sprite) {
 }
 
 void Player::updateAnimation(float startTime) {
-    if (dir_copy != animationDirection) {animationCount=0;}
-    timeNow = TimeNowMSec();
-    if (timeNow-startTime>=150) {
+    if (dir_copy != animationDirection) {animationCount=0,timeNow=TimeNowMSec();} // if movement changes direction, reset animation count (start at walk)
+    if (TimeNowMSec()-startTime>=150) {
         animationCount++;
+        if (animationCount=5) {animationCount=0;}
+        timeNow = TimeNowMSec();
+        switch (dir_copy) {
+        case LEFT:
+        selected_sprite=walk_Left_animations[animationCount];
+        break;
+        case RIGHT:
+         selected_sprite=walk_Right_animations[animationCount];
+         break;
+        }
     }
-    
+
 }
 
 #endif  // PLAYER_HPP
