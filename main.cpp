@@ -107,8 +107,10 @@ int main() {
                 }
                 if (left && !right) {
                     player.move(LEFT);
+                    player.animationDirection = LEFT;
                 } else if (right && !left) {
                     player.move(RIGHT);
+                    player.animationDirection = RIGHT;
                 } else if (!up && !down) {
                     player.move(STAND);
                 }

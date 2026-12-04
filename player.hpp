@@ -54,6 +54,9 @@ private:
     float timeNow;
     float timeStart;
     int animationCount;
+
+    int dir_copy;
+
     const char* spritePaths[NUMOFSPRITES] = {
         "./Images/stand_left.png",
         "./Images/stand_right.png",
@@ -75,16 +78,18 @@ public:
     Player();
     FEHImage Sprites[NUMOFSPRITES];
 
+    int animationDirection;
     int walk_Left_animations[4] = {WALK1_LEFT, WALK2_LEFT,  WALK3_LEFT,  WALK2_LEFT};
     int walk_Right_animations[4] =  {WALK1_RIGHT, WALK2_RIGHT, WALK3_RIGHT, WALK2_RIGHT};
     int selected_sprite;
+
 
     void move(Direction);
     bool isInBounds();
     bool isOnGround();
     bool isOnWall();
     void drawPlayer(int desired_sprite);
-    void updateAnimation();
+    void updateAnimation(float timeNow);
     void handleCollisions();
 };
 
@@ -110,6 +115,7 @@ Player::Player() {
 }
 
 void Player::move(Direction dir) {
+    dir_copy = dir;
     switch (dir) {
 
     case UP:
@@ -207,8 +213,13 @@ void Player::drawPlayer(int desired_sprite) {
     (Sprites[desired_sprite]).Draw(pos_x, pos_y); //draw in start position
 }
 
-void Player::updateAnimation() {
+void Player::updateAnimation(float startTime) {
+    if (dir_copy != animationDirection) {animationCount=0;}
     timeNow = TimeNowMSec();
+    if (timeNow-startTime>=150) {
+        animationCount++;
+    }
+    
 }
 
 #endif  // PLAYER_HPP
