@@ -137,11 +137,6 @@ void Player::move(Direction dir) {
     case UP:
         if (isOnGround()) { // if on the ground, allows jump.
 
-            //         pos_y -= MOVESPEED + i;
-            //if (pos_y < 0) {
-            //    pos_y = 0; }
-            //             break;
-            // 
             this->vel_y = 3.1f-(0.65*GRAVITY); // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
             if (last_direction == RIGHT) { //  direction last moved sprite
                 selected_sprite = JUMP_RIGHT;
@@ -264,7 +259,7 @@ void Player::updateAnimation(float startTime) {
         selected_sprite = walk_Right_animations[animationCount]; // selects a walking right animation based on the time since the last switch
         break;
     }
-    if (TimeNowMSec() - startTime >= 100) { // after 100ms have passsed since the last animation state, increments it to the next, creates walking animation
+    if (TimeNowMSec() - startTime >= 120) { // after 100ms have passsed since the last animation state, increments it to the next, creates walking animation
         animationCount++;
         if (animationCount == 4) { animationCount = 0; } // resets loop once max number is hit
         timeNow = TimeNowMSec(); // resets clock so the timer can count again.
