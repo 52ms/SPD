@@ -8,6 +8,14 @@
 
 #include "FEHLCD.h" // Drawing
 
+#ifndef GAME_SCREEN_WIDTH
+#define GAME_SCREEN_WIDTH 320
+#endif
+
+#ifndef GAME_SCREEN_HEIGHT
+#define GAME_SCREEN_HEIGHT 240
+#endif
+
 class World {
 private:
     char** level_dat;
@@ -78,6 +86,8 @@ void World::loadLevel(unsigned int level_num) {
     int c;
     uint32_t i = 0;
     while ((c = getc(file)) != EOF) {
+        if (c == '\r') continue; // Skip the nasty carraige return letter
+
         if (i == bytes_amount - 1) {
             ++i;
             break;
@@ -100,7 +110,7 @@ void World::loadLevel(unsigned int level_num) {
             last_index_update = i;
         } else if (file_data[i] == '\0') {
             index_end = i;
-            printf("Found end of file at i = %d\n", i);
+            // printf("Found end of file at i = %d\n", i);
             break;
         }
     }
@@ -129,26 +139,32 @@ void World::loadLevel(unsigned int level_num) {
     }
 
     // Copy the level data
-    uint32_t j = 0; // i is already used
-
-    for (unsigned int y = 0; y < this->level_y_size; ++y) {
-        for (unsigned int x = 0; x < this->level_x_size; ++x) {
-            if (file_data[j] == '\n') {
-                ++j;
-                // Fill the rest of the X row with 
-                while (x < this->level_x_size) {
-                    this->level_dat[y][x] = ' ';
-                    ++x;
+    // This is all good
+    unsigned int level_dat_x = 0;
+    unsigned int level_dat_y = 0;
+    for (uint32_t j = 0; j < index_end; ++j) {
+        if (file_data[j] == '\n') {
+            if (level_dat_x < this->level_x_size) {
+                while (level_dat_x < this->level_x_size) {
+                    this->level_dat[level_dat_y][level_dat_x] = ' ';
+                    ++level_dat_x;
                 }
-            } else {
-                this->level_dat[y][x] = file_data[j];
-                // printf("%c", this->level_dat[x][y]);
-                ++j;
             }
+            ++level_dat_y;
+            level_dat_x = 0;
+            continue;
         }
+        this->level_dat[level_dat_y][level_dat_x] = file_data[j];
+        ++level_dat_x;
     }
 
-    // printf("First: %c\n", this->level_dat[0][0]);
+    printf("Printing level:\n");
+    for (unsigned int y = 0; y < this->level_y_size; ++y) {
+        for (unsigned int x = 0; x < this->level_x_size; ++x) {
+            printf("%c, ", this->level_dat[y][x]);
+        }
+        printf("\n");
+    }
 
     // Free the allocated memory
     free(file_data);
@@ -188,12 +204,17 @@ void World::draw() {
     }
 
     for (unsigned int i = 0; i < this->level_y_size; ++i) {
-        for (unsigned int j = 0; j < this->level_y_size; ++j) {
+        for (unsigned int j = 0; j < this->level_x_size; ++j) {
+
+            // Start from bottom then build up
+            int place_block_x = j * BLOCK_SIZE_X;
+            int place_block_y = (GAME_SCREEN_HEIGHT - BLOCK_SIZE_Y) - ((this->level_y_size - i - 1) * BLOCK_SIZE_Y);
+
             switch (asciiToBlock(this->level_dat[i][j])) {
             case Platform:
                 // printf("Placing platform at (%d, %d)\n", j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y);
                 LCD.SetFontColor(0x00aa00);
-                LCD.FillRectangle(j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y, BLOCK_SIZE_X, BLOCK_SIZE_Y);
+                LCD.FillRectangle(place_block_x, place_block_y, BLOCK_SIZE_X, BLOCK_SIZE_Y);
                 break;
             case Spike:
                 break;
@@ -204,10 +225,6 @@ void World::draw() {
             }
         }
     }
-
-    // Read the data
-    LCD.SetFontColor(0xaaaaf8);
-    LCD.FillRectangle(0, 230, 100, 10);
 }
 
 #endif  // WORLD_HPP
