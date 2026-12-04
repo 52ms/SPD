@@ -215,20 +215,21 @@ void Player::drawPlayer(int desired_sprite) {
 
 void Player::updateAnimation(float startTime) {
     if (dir_copy != animationDirection) {animationCount=0,timeNow=TimeNowMSec();} // if movement changes direction, reset animation count (start at walk)
-    if (TimeNowMSec()-startTime>=150) {
-        animationCount++;
-        if (animationCount=4) {animationCount=0;}
-        timeNow = TimeNowMSec();
-        switch (dir_copy) {
+    switch (dir_copy) {
         case LEFT:
         selected_sprite=walk_Left_animations[animationCount];
         break;
         case RIGHT:
          selected_sprite=walk_Right_animations[animationCount];
          break;
+    }
+    if (TimeNowMSec()-startTime>=100) {
+        animationCount++;
+        if (animationCount==4) {animationCount=0;}
+        timeNow = TimeNowMSec();
         }
     }
 
-}
+
 
 #endif  // PLAYER_HPP
