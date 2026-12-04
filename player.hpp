@@ -1,6 +1,5 @@
 #ifndef PLAYER_HPP
 #define PLAYER_HPP
-
 #include "FEHLCD.h"
 // #include <stdbool.h> // Probably not needed
 
@@ -123,12 +122,11 @@ void Player::move(Direction dir) {
                     pos_y -= MOVESPEED + i;
                     if (pos_y<0) {
                         pos_y = 0;
-                        break;
-                    }
-                    if (last_direction == RIGHT) {
-                        selected_sprite = JUMP_RIGHT;
-                    } else { selected_sprite = JUMP_LEFT; }
-
+                        break; }
+                    if (last_direction==RIGHT) {
+                        selected_sprite = JUMP_RIGHT; }
+                    else {selected_sprite = JUMP_LEFT;}
+                        
                 }
             }
         } else if (!isOnGround()) {
@@ -179,7 +177,7 @@ void Player::move(Direction dir) {
         } else { selected_sprite = STAND_LEFT; }
         break;
 
-    default:
+        default:
         std::cout << "Error in move";
         break;
 
@@ -195,8 +193,8 @@ bool Player::isInBounds() {
 
 
 bool Player::isOnGround() {
-
-
+    
+    
     return true; // testing purposes
 
 }

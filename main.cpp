@@ -92,12 +92,11 @@ int main() {
             } else if (!Keyboard.isPressed(KEY_ESCAPE)) {
                 is_esc_pressed = false;
             }
-
-            // prevents movement glitches from running 2 ways at once. idea credit gemini :(
+// prevents movement glitches from running 2 ways at once. idea credit gemini :(
             if (game.state != Paused) {
-                bool up = Keyboard.isPressed(KEY_W);
-                bool left = Keyboard.isPressed(KEY_A);
-                bool down = Keyboard.isPressed(KEY_S);
+                bool up    = Keyboard.isPressed(KEY_W);
+                bool left  = Keyboard.isPressed(KEY_A);
+                bool down  = Keyboard.isPressed(KEY_S);
                 bool right = Keyboard.isPressed(KEY_D);
 
                 if (up) {
