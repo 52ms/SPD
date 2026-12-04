@@ -154,12 +154,58 @@ void World::loadLevel(unsigned int level_num) {
     free(file_data);
 }
 
+#define BLOCK_SIZE_X 20 // 32 across
+#define BLOCK_SIZE_Y 20 // 24 up
+
+typedef enum {
+    Platform,
+    Spike,
+    Puddle,
+    Trash,
+} BlockType;
+
+BlockType asciiToBlock(char letter) {
+    switch (letter) {
+    case '#':
+        return Platform;
+        break;
+    case '^':
+        return Spike;
+        break;
+    case 'P':
+        return Puddle;
+        break;
+    case 'T':
+        return Trash;
+        break;
+    }
+}
+
 void World::draw() {
     if (this->level_dat == NULL) {
         printf("Error: In function World::draw: level data not loaded\n");
         return;
     }
 
+    for (unsigned int i = 0; i < this->level_y_size; ++i) {
+        for (unsigned int j = 0; j < this->level_y_size; ++j) {
+            switch (asciiToBlock(this->level_dat[i][j])) {
+            case Platform:
+                // printf("Placing platform at (%d, %d)\n", j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y);
+                LCD.SetFontColor(0x00aa00);
+                LCD.FillRectangle(j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y, BLOCK_SIZE_X, BLOCK_SIZE_Y);
+                break;
+            case Spike:
+                break;
+            case Puddle:
+                break;
+            case Trash:
+                break;
+            }
+        }
+    }
+
+    // Read the data
     LCD.SetFontColor(0xaaaaf8);
     LCD.FillRectangle(0, 230, 100, 10);
 }
