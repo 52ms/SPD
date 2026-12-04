@@ -51,6 +51,9 @@ private:
     int screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
     int screen_y;
     int last_direction;
+    float timeNow;
+    float timeStart;
+    int animationCount;
     const char* spritePaths[NUMOFSPRITES] = {
         "./Images/stand_left.png",
         "./Images/stand_right.png",
@@ -71,6 +74,9 @@ private:
 public:
     Player();
     FEHImage Sprites[NUMOFSPRITES];
+
+    int walk_Left_animations[4] = {WALK1_LEFT, WALK2_LEFT,  WALK3_LEFT,  WALK2_LEFT};
+    int walk_Right_animations[4] =  {WALK1_RIGHT, WALK2_RIGHT, WALK3_RIGHT, WALK2_RIGHT};
     int selected_sprite;
 
     void move(Direction);
@@ -90,6 +96,12 @@ Player::Player() {
     stats = { 0 };
     selected_sprite = 0;
     last_direction = RIGHT;
+    timeStart = 0;
+    timeNow = 0;
+    animationCount = 0;
+
+
+
     //opens every sprite image into the Sprites Array
     for (int i = 0;i < NUMOFSPRITES;i++) {
         Sprites[i].Open(spritePaths[i]);
@@ -103,12 +115,12 @@ void Player::move(Direction dir) {
     case UP:
         if (isOnGround()) {
 
-            for (int i = 0;i < 3;i++) {
+            for (int i = 3;i>0;i--) {
                 //next animation step
 
-                for (int j = 3;j >= 0;j--) {
+                for (int j = 2;j >= 0;j--) {
                     pos_y -= MOVESPEED + i;
-                    if (!isInBounds()) {
+                    if (pos_y<0) {
                         pos_y = 0;
                         break; }
                     if (last_direction==RIGHT) {
@@ -137,7 +149,6 @@ void Player::move(Direction dir) {
     case LEFT: // moves pos_x to the left and clamps to the left edge
         if (isOnGround()) {
             selected_sprite = WALK1_LEFT; // if on ground choose walking animation
-            last_direction = LEFT;
         }
         pos_x -= MOVESPEED;
         if (pos_x < 0) {
@@ -151,10 +162,9 @@ void Player::move(Direction dir) {
     case RIGHT: // moves pos_x to the right and clamps to the right edge
         if (isOnGround()) {
             selected_sprite = WALK1_RIGHT; // if on ground choose walking animation
-            last_direction = RIGHT;
         }
         pos_x += MOVESPEED;
-        if (pos_x > 320 - SPRITE_WIDTH) {
+        if (pos_x > 320 - SPRITE_WIDTH) { // keeps playr on screen
             pos_x = 320 - SPRITE_WIDTH;
         }
         last_direction = RIGHT;
@@ -169,6 +179,7 @@ void Player::move(Direction dir) {
 
         default:
         std::cout << "Error in move";
+        break;
 
     }
 
@@ -195,4 +206,9 @@ bool Player::isOnWall() {
 void Player::drawPlayer(int desired_sprite) {
     (Sprites[desired_sprite]).Draw(pos_x, pos_y); //draw in start position
 }
+
+void Player::updateAnimation() {
+    timeNow = TimeNowMSec();
+}
+
 #endif  // PLAYER_HPP
