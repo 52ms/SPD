@@ -11,9 +11,9 @@
 #define SPRITE_WIDTH 34
 #define SPRITE_HEIGHT 47
 
-#define MOVESPEED 25.0f
+#define MOVESPEED 75.0f
 
-#define GRAVITY -9.8f
+#define GRAVITY 8*-9.8f
 
 typedef enum {
     STAND_LEFT,
@@ -126,52 +126,50 @@ void Player::move(Direction dir) {
     switch (dir) {
 
     case UP:
-        if (isOnGround()) {
+        if (isOnGround()) { // if on the ground, allows jump.
 
-            // for (int i = 3;i > 0;i--) {
-            //     //next animation step
-
-            //     for (int j = 2;j >= 0;j--) {
             //         pos_y -= MOVESPEED + i;
-            //         if (pos_y < 0) {
-            //             pos_y = 0;
+            //if (pos_y < 0) {
+            //    pos_y = 0; }
             //             break;
-            //         }
-            //         if (last_direction == RIGHT) {
-            //             selected_sprite = JUMP_RIGHT;
-            //         } else { selected_sprite = JUMP_LEFT; }
-
-            //     }
-            // }
-
-            this->vel_y = 3.1f;
-            if (last_direction == RIGHT) {
+            // 
+            this->vel_y = 3.1f-GRAVITY; // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
+            if (last_direction == RIGHT) { //  direction last moved sprite
                 selected_sprite = JUMP_RIGHT;
             } else { selected_sprite = JUMP_LEFT; }
         } else if (!isOnGround()) {
             //does nothing
-
+            //IDK if theres anything to add, besides double jump
+            // if (isOnWall()) {}
+            //
         }
         break;
-    case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
-        if (!isOnGround()) { // if not on ground, allow movement
-            pos_y += MOVESPEED; //move down
 
-            if (last_direction == LEFT) {
+
+
+
+    case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
+        if (!isOnGround()) { // if not on ground, allow extra downward movement
+            pos_y += MOVESPEED; //move down by movespeed
+
+            if ((vel_y<0)&&(last_direction == LEFT)) { // only does falling animations when going down.
                 selected_sprite = FALL_LEFT;
             } // choose falling animation
-            else { selected_sprite = FALL_RIGHT; }
+            else if ((vel_y<0)&&(last_direction == RIGHT))
+             { selected_sprite = FALL_RIGHT; }
+
         }
         break;
 
 
-    case LEFT: // moves pos_x to the left and clamps to the left edge
+    case LEFT: // moves pos_x to the left and clamps to the left edge if trying to go past
         if (isOnGround()) {
             // Only update animation when player is on ground
-            updateAnimation(timeNow); // if on ground choose walking animation
-        } else {
-            selected_sprite = FALL_LEFT;
+            updateAnimation(timeNow); // only if on ground choose walking animation
+        } else if (vel_y>0) {
+            selected_sprite = JUMP_LEFT;
         }
+        else {selected_sprite = FALL_LEFT;}
         pos_x -= MOVESPEED * DeltaTime.dt;
         if (pos_x < 0.0f) {
             pos_x = 0.0f;
@@ -183,22 +181,26 @@ void Player::move(Direction dir) {
         // right
     case RIGHT: // moves pos_x to the right and clamps to the right edge
         if (isOnGround()) {
-            updateAnimation(timeNow); // if on ground choose walking animation
-        } else {
-            selected_sprite = FALL_RIGHT;
+            updateAnimation(timeNow); } // if on ground choose walking animation
+        else if (vel_y>0) {
+            selected_sprite = JUMP_RIGHT; } // if not on ground, youre falling right
+        
+        else {selected_sprite = FALL_RIGHT;}
+
+        pos_x += MOVESPEED * DeltaTime.dt; // calculates and updates how much youve moved based on time, not fps
+        if (pos_x > 320.0f - SPRITE_WIDTH) { 
+            pos_x = 320.0f - SPRITE_WIDTH; // keeps playr on screen
         }
-        pos_x += MOVESPEED * DeltaTime.dt;
-        if (pos_x > 320.0f - SPRITE_WIDTH) { // keeps playr on screen
-            pos_x = 320.0f - SPRITE_WIDTH;
-        }
-        last_direction = RIGHT;
+        last_direction = RIGHT; // sets to right for sprite selections 
         break;
 
 
-    case STAND:
+    case STAND: // chooses which sprite to use based on last movement
+        if (isOnGround()) {
         if (last_direction == RIGHT) {
             selected_sprite = STAND_RIGHT;
         } else { selected_sprite = STAND_LEFT; }
+        }
         break;
 
     default:
@@ -208,7 +210,7 @@ void Player::move(Direction dir) {
     }
 
 }
-bool Player::isInBounds() {
+bool Player::isInBounds() { // might be useless... maybe adjust to being within the whole level
     if ((pos_x <= 320.0f - SPRITE_WIDTH) && (pos_x >= 0.0f) && ((pos_y >= 0.0f) && (pos_y <= 240.0f - SPRITE_HEIGHT))) {
         return true;
     } else { return false; }
@@ -217,39 +219,45 @@ bool Player::isInBounds() {
 
 
 bool Player::isOnGround() {
-
-
-    return true; // testing purposes
-
+    return pos_y >= PLAYER_START_Y; // testing purposes: fake floor at start y
 }
+
+
+
 bool Player::isOnWall() {
     return false;
 }
+
+
+
 // drawPlayer takes the FEH image for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
 void Player::drawPlayer(int desired_sprite) {
-    // this->pos_y -= this->vel_y * DeltaTime.dt * MOVESPEED; // doing -= because inverted y
-    // if (!this->isOnGround()) {
-    // this->vel_y += GRAVITY * DeltaTime.dt * MOVESPEED; // doing += because inverted y
-    // }
+    pos_y -= vel_y * DeltaTime.dt; // moves up according to speed, kept constant with frame time doing -= because inverted y
+    if (!isOnGround()) {
+        vel_y += GRAVITY * DeltaTime.dt; // doing += because inverted y (no movespeed adjustment for gravity right, should be constant?? - ryan)
+    } else if (vel_y < 0.0f) {
+        vel_y = 0.0f; // when on the ground with a negitive velocity, resets it.
+        
+    }
 
     (Sprites[desired_sprite]).Draw((int)pos_x, (int)pos_y); //draw in start position
 }
 
 void Player::updateAnimation(float startTime) {
     if (dir_copy != animationDirection) { animationCount = 0, timeNow = TimeNowMSec(); } // if movement changes direction, reset animation count (start at walk)
-    switch (dir_copy) {
+    switch (dir_copy) { //checks which direction the player is moving this frame.
     case LEFT:
-        selected_sprite = walk_Left_animations[animationCount];
+        selected_sprite = walk_Left_animations[animationCount]; // selects a walking left animation based on the time since the last switch
         break;
     case RIGHT:
-        selected_sprite = walk_Right_animations[animationCount];
+        selected_sprite = walk_Right_animations[animationCount]; // selects a walking right animation based on the time since the last switch
         break;
     }
-    if (TimeNowMSec() - startTime >= 100) {
+    if (TimeNowMSec() - startTime >= 100) { // after 100ms have passsed since the last animation state, increments it to the next, creates walking animation
         animationCount++;
-        if (animationCount == 4) { animationCount = 0; }
-        timeNow = TimeNowMSec();
+        if (animationCount == 4) { animationCount = 0; } // resets loop once max number is hit
+        timeNow = TimeNowMSec(); // resets clock so the timer can count again.
     }
 }
 
