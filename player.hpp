@@ -135,8 +135,8 @@ int Player::move(Direction dir) {
     if (Keyboard.isPressed({KEY_SHIFT,KEY_A})||Keyboard.isPressed({KEY_SHIFT,KEY_D})) {
         MOVESPEED = MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
     }
+    else if (Keyboard.isPressed({KEY_SHIFT,KEY_S})) {MOVESPEED = 2.0*MOVESPEEDMULTIPLIER*SPRINTCONSTANT;}
     else {MOVESPEED = MOVESPEEDMULTIPLIER;}
-
     switch (dir) {
 
     case UP:
