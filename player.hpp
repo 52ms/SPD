@@ -13,7 +13,7 @@
 
 #define MOVESPEED 75.0f
 
-#define GRAVITY 8*-9.8f
+#define GRAVITY 28*-9.8f
 
 typedef enum {
     STAND_LEFT,
@@ -133,7 +133,7 @@ void Player::move(Direction dir) {
             //    pos_y = 0; }
             //             break;
             // 
-            this->vel_y = 3.1f-GRAVITY; // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
+            this->vel_y = 3.1f-(0.65*GRAVITY); // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
             if (last_direction == RIGHT) { //  direction last moved sprite
                 selected_sprite = JUMP_RIGHT;
             } else { selected_sprite = JUMP_LEFT; }
@@ -150,7 +150,7 @@ void Player::move(Direction dir) {
 
     case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
         if (!isOnGround()) { // if not on ground, allow extra downward movement
-            pos_y += MOVESPEED; //move down by movespeed
+            vel_y -= MOVESPEED*DeltaTime.dt; //decreases upward velocity
 
             if ((vel_y<0)&&(last_direction == LEFT)) { // only does falling animations when going down.
                 selected_sprite = FALL_LEFT;
