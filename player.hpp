@@ -55,7 +55,8 @@ private:
     float pos_x; // Left x pos
     float pos_y; // Feet pos
     float MOVESPEED;
-
+    float pos_x_initial;
+    float pos_y_initial;
 
     float vel_y; // Y velocity
 
@@ -95,7 +96,7 @@ public:
     int selected_sprite;
 
 
-    void move(Direction);
+    int move(Direction);
     bool isInBounds();
     bool isOnGround();
     bool isOnWall();
@@ -117,6 +118,8 @@ Player::Player() {
     animationCount = 0;
     vel_y = 0;
     MOVESPEED = MOVESPEEDMULTIPLIER;
+    pos_x_initial = 0.0f;
+    pos_y_initial = 0.0f;
 
     //opens every sprite image into the Sprites Array
     for (int i = 0;i < NUMOFSPRITES;i++) {
@@ -125,8 +128,10 @@ Player::Player() {
 
 }
 
-void Player::move(Direction dir) {
+int Player::move(Direction dir) {
     dir_copy = dir;
+    pos_x_initial = pos_x;
+    pos_y_initial = pos_y;
     if (Keyboard.isPressed({KEY_CONTROL,KEY_A})||Keyboard.isPressed({KEY_CONTROL,KEY_D})) {
         MOVESPEED = MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
     }
@@ -161,7 +166,7 @@ void Player::move(Direction dir) {
             } // choose falling animation
             else if ((vel_y<0)&&(last_direction == RIGHT))
              { selected_sprite = FALL_RIGHT; }
-
+            return(0);
         }
         break;
 
@@ -180,6 +185,7 @@ void Player::move(Direction dir) {
             pos_x = 0.0f;
         }
         last_direction = LEFT;
+        return((int)(pos_x-pos_x_initial));
         break;
 
 
@@ -197,6 +203,7 @@ void Player::move(Direction dir) {
             pos_x = 320.0f - SPRITE_WIDTH; // keeps playr on screen
         }
         last_direction = RIGHT; // sets to right for sprite selections 
+        return((int)(pos_x-pos_x_initial));
         break;
 
 
@@ -206,6 +213,7 @@ void Player::move(Direction dir) {
             selected_sprite = STAND_RIGHT;
         } else { selected_sprite = STAND_LEFT; }
         }
+        return(0.0);
         break;
 
     default:
@@ -240,7 +248,7 @@ bool Player::isOnWall() {
 void Player::drawPlayer(int desired_sprite) {
     pos_y -= vel_y * DeltaTime.dt; // moves up according to speed, kept constant with frame time doing -= because inverted y
     if (!isOnGround()) {
-        vel_y += GRAVITY * DeltaTime.dt; // doing += because inverted y (no movespeed adjustment for gravity right, should be constant?? - ryan)
+        vel_y += GRAVITY * DeltaTime.dt; // doing += because inverted y 
     } else if (vel_y < 0.0f) {
         vel_y = 0.0f; // when on the ground with a negitive velocity, resets it.
         
