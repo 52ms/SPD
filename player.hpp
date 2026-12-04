@@ -217,7 +217,7 @@ void Player::updateAnimation(float startTime) {
     if (dir_copy != animationDirection) {animationCount=0,timeNow=TimeNowMSec();} // if movement changes direction, reset animation count (start at walk)
     if (TimeNowMSec()-startTime>=150) {
         animationCount++;
-        if (animationCount=5) {animationCount=0;}
+        if (animationCount=4) {animationCount=0;}
         timeNow = TimeNowMSec();
         switch (dir_copy) {
         case LEFT:
