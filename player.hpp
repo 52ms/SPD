@@ -140,7 +140,7 @@ int Player::move(Direction dir) {
     switch (dir) {
 
     case UP:
-        if (isOnGround()) { // if on the ground, allows jump.
+        if (isOnGround()) { // if on the ground, allows jump. add OR is on wall/can double jump
 
             this->vel_y = 3.1f-(0.65*GRAVITY); // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
             if (last_direction == RIGHT) { //  direction last moved sprite

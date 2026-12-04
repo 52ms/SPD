@@ -235,7 +235,7 @@ void World::draw() {
         printf("Error: In function World::draw: level data not loaded\n");
         return;
     }
-    level_backgrounds[level_num_copy].Draw(0,0);
+    level_backgrounds[level_num_copy-1].Draw(0,0);
     for (unsigned int i = 0; i < this->level_y_size; ++i) {
         for (unsigned int j = 0; j < this->level_x_size; ++j) {
 
