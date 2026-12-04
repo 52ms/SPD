@@ -132,7 +132,7 @@ int Player::move(Direction dir) {
     dir_copy = dir;
     pos_x_initial = pos_x;
     pos_y_initial = pos_y;
-    if (Keyboard.isPressed({KEY_CONTROL,KEY_A})||Keyboard.isPressed({KEY_CONTROL,KEY_D})) {
+    if (Keyboard.isPressed({KEY_SHIFT,KEY_A})||Keyboard.isPressed({KEY_SHIFT,KEY_D})) {
         MOVESPEED = MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
     }
     else {MOVESPEED = MOVESPEEDMULTIPLIER;}

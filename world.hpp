@@ -16,6 +16,12 @@
 #define GAME_SCREEN_HEIGHT 240
 #endif
 
+typedef enum {
+
+} Levels;
+
+
+
 class World {
 private:
     char** level_dat;
@@ -23,8 +29,28 @@ private:
     unsigned int level_x_size;
     unsigned int level_y_size;
 
+    int level_num_copy;
+    const char* level_paths[NUM_LEVELS] = { // array of all level image paths
+        "./Images/level_01.png",
+        "./Images/level_02.png",
+        "./Images/level_03.png",
+        "./Images/level_04.png",
+        "./Images/level_05.png",
+        "./Images/level_06.png",
+        "./Images/level_07.png",
+        "./Images/level_08.png",
+        "./Images/level_09.png",
+        "./Images/level_10.png",
+        "./Images/level_11.png",
+        "./Images/level_12.png"
+    };
+
+    FEHImage level_backgrounds[12];
     // Remember:
     // names[10][20] has 10 names -- each name has 20 characters
+
+
+
 
     void freeLevelMem();
 public:
@@ -38,6 +64,12 @@ World::World() {
     level_dat = NULL;
     level_x_size = 0;
     level_y_size = 0;
+    //load all backgrounds? maybe switch to only one if performance issues.
+    for (int i=0;i<NUM_LEVELS;i++) {
+        level_backgrounds[i].Open(level_paths[i]);
+    }
+
+
 }
 
 World::~World() {
@@ -64,6 +96,7 @@ void World::freeLevelMem() {
 // Note when loading levels, the width of the level depends on the number of characters in the first line
 void World::loadLevel(unsigned int level_num) {
     // Clamp
+    level_num_copy = level_num;
     if (level_num < 1) level_num = 1;
     if (level_num > 12) level_num = 12;
 
@@ -202,7 +235,7 @@ void World::draw() {
         printf("Error: In function World::draw: level data not loaded\n");
         return;
     }
-
+    level_backgrounds[level_num_copy].Draw(0,0);
     for (unsigned int i = 0; i < this->level_y_size; ++i) {
         for (unsigned int j = 0; j < this->level_x_size; ++j) {
 
