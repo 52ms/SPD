@@ -3,15 +3,17 @@
 
 #include "FEHLCD.h"
 #include "delta_time.hpp"
+#include "FEHKeyboard.h"
 // #include <stdbool.h> // Probably not needed
 
 #define PLAYER_START_X 0.0f
-#define PLAYER_START_Y 80.0f
+#define PLAYER_START_Y 100.0f
 
 #define SPRITE_WIDTH 34
 #define SPRITE_HEIGHT 47
 
-#define MOVESPEED 75.0f
+#define MOVESPEEDMULTIPLIER 75.0f
+#define SPRINTCONSTANT 2.0f
 
 #define GRAVITY 28*-9.8f
 
@@ -52,6 +54,8 @@ class Player {
 private:
     float pos_x; // Left x pos
     float pos_y; // Feet pos
+    float MOVESPEED;
+
 
     float vel_y; // Y velocity
 
@@ -112,7 +116,7 @@ Player::Player() {
     timeNow = 0;
     animationCount = 0;
     vel_y = 0;
-
+    MOVESPEED = MOVESPEEDMULTIPLIER;
 
     //opens every sprite image into the Sprites Array
     for (int i = 0;i < NUMOFSPRITES;i++) {
@@ -123,6 +127,11 @@ Player::Player() {
 
 void Player::move(Direction dir) {
     dir_copy = dir;
+    if (Keyboard.isPressed({KEY_CONTROL,KEY_A})||Keyboard.isPressed({KEY_CONTROL,KEY_D})) {
+        MOVESPEED = MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
+    }
+    else {MOVESPEED = MOVESPEEDMULTIPLIER;}
+
     switch (dir) {
 
     case UP:
@@ -170,6 +179,7 @@ void Player::move(Direction dir) {
             selected_sprite = JUMP_LEFT;
         }
         else {selected_sprite = FALL_LEFT;}
+        
         pos_x -= MOVESPEED * DeltaTime.dt;
         if (pos_x < 0.0f) {
             pos_x = 0.0f;
