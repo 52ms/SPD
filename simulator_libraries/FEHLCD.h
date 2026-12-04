@@ -16,18 +16,18 @@
 
 class FEHLCD
 {
-// The FEHLCD class is a singleton class, meaning that only one instance of it can exist at a time
-// Make the FEHImage class a friend so it can access the Tigr *screen
-// Do not let the user access the Tigr *screen directly
+    // The FEHLCD class is a singleton class, meaning that only one instance of it can exist at a time
+    // Make the FEHImage class a friend so it can access the Tigr *screen
+    // Do not let the user access the Tigr *screen directly
     friend class FEHImage;
     // friend class FEHKeyboard;
 protected:
-    Tigr *screen;
+    Tigr* screen;
 
 public:
 
     //TODO(AdamExley): Enforce singleton pattern
-    
+
     /// @private
     FEHLCD();
 
@@ -42,8 +42,8 @@ public:
     /// @param update_screen If true, calls Update() before checking for click. If false, uses data from the last Update() call
     /// @return true if a click was detected, false otherwise
     /// @note Pointer values are set regardless of whether or not a click was detected
-    bool Touch(int *x_pos, int *y_pos, bool update_screen = true);
-    bool Touch(float *x_pos, float *y_pos, bool update_screen = true);
+    bool Touch(int* x_pos, int* y_pos, bool update_screen = true);
+    bool Touch(float* x_pos, float* y_pos, bool update_screen = true);
     ///@}
 
     /// @private
@@ -56,7 +56,7 @@ public:
     /// @brief Clear the screen to a specific color
     /// @param color Color to clear the screen to
     void Clear(unsigned int color);
-    
+
     /// @brief Clear the screen to current background color
     void Clear();
 
@@ -75,7 +75,7 @@ public:
     /// @brief Set the font scale factor
     /// @param scale Scale factor (1.0 is normal size, 2.0 is double size, etc.)
     void SetFontScale(float scale);
-    
+
     /// @brief Get the current font scale factor
     /// @return Current font scale factor
     float GetFontScale();
@@ -100,7 +100,7 @@ public:
     /// @param x The x coordinate to start writing at
     /// @param y The y coordinate to start writing at
     /// @see WriteRC() for writing at a specific row and column of the text grid
-    void WriteAt(const char *val, int x, int y);
+    void WriteAt(const char* val, int x, int y);
     void WriteAt(std::string val, int x, int y);
     void WriteAt(int val, int x, int y);
     void WriteAt(float val, int x, int y);
@@ -117,7 +117,7 @@ public:
     /// @param col The column to start writing at
     /// @see WriteAt() for writing at a specific pixel location
     /// @note Uses row and column for standard text positioning
-    void WriteRC(const char *val, int row, int col);
+    void WriteRC(const char* val, int row, int col);
     void WriteRC(int val, int row, int col);
     void WriteRC(float val, int row, int col);
     void WriteRC(double val, int row, int col);
@@ -130,7 +130,7 @@ public:
     ///@{
     /// @brief Write information to the screen
     /// @param val The value to write
-    void Write(const char *val);
+    void Write(const char* val);
     void Write(int    val);
     void Write(float  val);
     void Write(double val);
@@ -141,7 +141,7 @@ public:
     /// @name Write Line
     ///@{
     /// @brief Write information to the screen and move to the next text line
-    void WriteLine(const char *val);
+    void WriteLine(const char* val);
     void WriteLine(std::string val);
     void WriteLine(int    val);
     void WriteLine(float  val);
@@ -154,7 +154,7 @@ public:
     unsigned int ScaleColor(unsigned int color, float scale);
 
 protected:
-    TPixel FEH2Tigr(unsigned int color) {return tigrRGB((char)(color >> 16), (char)(color >> 8), (char)color);}
+    TPixel FEH2Tigr(unsigned int color) { return tigrRGB((char)(color >> 16), (char)(color >> 8), (char)color); }
 
 private:
 

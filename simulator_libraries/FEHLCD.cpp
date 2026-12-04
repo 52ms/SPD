@@ -115,8 +115,7 @@ FEHLCD LCD;
 
 int scale;
 
-FEHLCD::FEHLCD()
-{
+FEHLCD::FEHLCD() {
     Initialize();
 
     _maxlines = 14;
@@ -128,8 +127,7 @@ FEHLCD::FEHLCD()
     _fontScale = 1.0f; // Initialize font scale to 1.0
 }
 
-void FEHLCD::SetFontScale(float scale)
-{
+void FEHLCD::SetFontScale(float scale) {
     // Prevent negative or zero scale factors
     if (scale > 0.0f)
     {
@@ -141,13 +139,11 @@ void FEHLCD::SetFontScale(float scale)
     }
 }
 
-float FEHLCD::GetFontScale()
-{
+float FEHLCD::GetFontScale() {
     return _fontScale;
 }
 
-void FEHLCD::Initialize()
-{
+void FEHLCD::Initialize() {
     if (initialized == false)
     {
         initialized = true;
@@ -156,14 +152,13 @@ void FEHLCD::Initialize()
     }
 }
 
-void FEHLCD::_Initialize()
-{
+void FEHLCD::_Initialize() {
     _width = LCD_WIDTH;
     _height = LCD_HEIGHT;
     _forecolor = WHITE;
     _backcolor = BLACK;
 
-    screen = tigrWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Proteus Simulator", TIGR_FIXED & TIGR_RETINA);
+    screen = tigrWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Mountain", TIGR_FIXED & TIGR_RETINA);
 
     Clear();
 
@@ -177,8 +172,7 @@ void FEHLCD::_Initialize()
     Random.Seed();
 }
 
-bool FEHLCD::Touch(float *x_pos, float *y_pos, bool update_screen)
-{
+bool FEHLCD::Touch(float* x_pos, float* y_pos, bool update_screen) {
     int x_int, y_int;
     bool touched = Touch(&x_int, &y_int, update_screen);
     *x_pos = x_int;
@@ -187,8 +181,7 @@ bool FEHLCD::Touch(float *x_pos, float *y_pos, bool update_screen)
     return touched;
 }
 
-bool FEHLCD::Touch(int *x_pos, int *y_pos, bool update_screen)
-{
+bool FEHLCD::Touch(int* x_pos, int* y_pos, bool update_screen) {
     if (update_screen)
         Update();
 
@@ -198,23 +191,20 @@ bool FEHLCD::Touch(int *x_pos, int *y_pos, bool update_screen)
     return (mouseButton & 0x01) == 1;
 }
 
-void FEHLCD::Clear(unsigned int color)
-{
+void FEHLCD::Clear(unsigned int color) {
     SetBackgroundColor(color);
     _currentline = 0;
     _currentY = 0; // Reset Y position
     _Clear();
 };
 
-void FEHLCD::Clear()
-{
+void FEHLCD::Clear() {
     _currentline = 0;
     _currentY = 0; // Reset Y position
     _Clear();
 }
 
-void FEHLCD::Update()
-{
+void FEHLCD::Update() {
     tigrUpdate(screen);
 
     if (tigrClosed(screen))
@@ -224,20 +214,17 @@ void FEHLCD::Update()
     }
 }
 
-void FEHLCD::SetFontColor(unsigned int color)
-{
+void FEHLCD::SetFontColor(unsigned int color) {
     // Currently takes in a 24-bit color as input
     _forecolor = color;
 }
 
-void FEHLCD::SetBackgroundColor(unsigned int color)
-{
+void FEHLCD::SetBackgroundColor(unsigned int color) {
     // Currently takes in a 24-bit color as input
     _backcolor = color;
 }
 
-void Swap(int *a, int *b)
-{
+void Swap(int* a, int* b) {
     int c = *a;
     *a = *b;
     *b = c;
@@ -247,9 +234,8 @@ void Swap(int *a, int *b)
  *   DRAWING FUNCTIONS    *
  *************************/
 
-// DrawPixel takes in Proteus coordinates up to (320, 240)
-void FEHLCD::DrawPixel(int x, int y)
-{
+ // DrawPixel takes in Proteus coordinates up to (320, 240)
+void FEHLCD::DrawPixel(int x, int y) {
     // Force X and Y to be positive
     while (x < 0)
     {
@@ -268,8 +254,7 @@ void FEHLCD::DrawPixel(int x, int y)
     tigrPlot(screen, x, y, tigr_forecolor());
 }
 
-void FEHLCD::DrawHorizontalLine(int y, int x1, int x2)
-{
+void FEHLCD::DrawHorizontalLine(int y, int x1, int x2) {
     // Warn user if any of the points are out of bounds
     if (x1 < 0 || x1 > _width)
         std::cout << CONSOLE_WARN("") << CONSOLE_BLUE("(DrawHorizontalLine)") << " x1 is out of bounds: " << x1 << std::endl;
@@ -281,8 +266,7 @@ void FEHLCD::DrawHorizontalLine(int y, int x1, int x2)
     _DrawLine(x1, y, x2, y);
 }
 
-void FEHLCD::DrawVerticalLine(int x, int y1, int y2)
-{
+void FEHLCD::DrawVerticalLine(int x, int y1, int y2) {
     // Warn user if any of the points are out of bounds
     if (x < 0 || x > _width)
         std::cout << CONSOLE_WARN("") << CONSOLE_BLUE("(DrawVerticalLine)") << " x is out of bounds: " << x << std::endl;
@@ -294,8 +278,7 @@ void FEHLCD::DrawVerticalLine(int x, int y1, int y2)
     _DrawLine(x, y1, x, y2);
 }
 
-void FEHLCD::DrawLine(int x1, int y1, int x2, int y2)
-{
+void FEHLCD::DrawLine(int x1, int y1, int x2, int y2) {
     // Warn user if any of the points are out of bounds
     if (x1 < 0 || x1 > _width)
         std::cout << CONSOLE_WARN("") << CONSOLE_BLUE("(DrawLine)") << " x1 is out of bounds: " << x1 << std::endl;
@@ -309,13 +292,11 @@ void FEHLCD::DrawLine(int x1, int y1, int x2, int y2)
     _DrawLine(x1, y1, x2, y2);
 }
 
-void FEHLCD::_DrawLine(int x1, int y1, int x2, int y2)
-{
+void FEHLCD::_DrawLine(int x1, int y1, int x2, int y2) {
     tigrLine(screen, x1, y1, x2, y2, tigr_forecolor());
 }
 
-void FEHLCD::DrawRectangle(int x, int y, int width, int height)
-{
+void FEHLCD::DrawRectangle(int x, int y, int width, int height) {
     // Warn user if any of the points are out of bounds
     if (x < 0 || x > _width)
         std::cout << CONSOLE_WARN("") << CONSOLE_BLUE("(DrawRectangle)") << " x is out of bounds: " << x << std::endl;
@@ -329,8 +310,7 @@ void FEHLCD::DrawRectangle(int x, int y, int width, int height)
     tigrRect(screen, x, y, width, height, tigr_forecolor());
 }
 
-void FEHLCD::FillRectangle(int x, int y, int width, int height)
-{
+void FEHLCD::FillRectangle(int x, int y, int width, int height) {
     // Warn user if any of the points are out of bounds
     if (x < 0 || x > _width)
         std::cout << CONSOLE_WARN("") << CONSOLE_BLUE("(FillRectangle)") << " x is out of bounds: " << x << std::endl;
@@ -344,8 +324,7 @@ void FEHLCD::FillRectangle(int x, int y, int width, int height)
     tigrFill(screen, x, y, width, height, tigr_forecolor());
 }
 
-void FEHLCD::DrawCircle(int x0, int y0, int r)
-{
+void FEHLCD::DrawCircle(int x0, int y0, int r) {
     // TODO(AdamExley): Check for bounds
 
     // This alogorithm is from wikipedia
@@ -386,8 +365,7 @@ void FEHLCD::DrawCircle(int x0, int y0, int r)
     }
 }
 
-void FEHLCD::FillCircle(int x0, int y0, int r)
-{
+void FEHLCD::FillCircle(int x0, int y0, int r) {
     // TODO(AdamExley): Check for bounds
 
     // This algorithm is a variant on DrawCircle.
@@ -423,8 +401,7 @@ void FEHLCD::FillCircle(int x0, int y0, int r)
 }
 
 // Write information at a specific Pixel on the screen
-void FEHLCD::WriteAt(const char *str, int x, int y)
-{
+void FEHLCD::WriteAt(const char* str, int x, int y) {
     int i = 0;
     while (str[i] != '\0')
     {
@@ -434,52 +411,44 @@ void FEHLCD::WriteAt(const char *str, int x, int y)
     }
 }
 
-void FEHLCD::WriteAt(std::string str, int x, int y)
-{
+void FEHLCD::WriteAt(std::string str, int x, int y) {
     WriteAt(str.c_str(), x, y);
 }
 
-void FEHLCD::WriteAt(int i, int x, int y)
-{
+void FEHLCD::WriteAt(int i, int x, int y) {
     char num[50];
     sprintf(num, "%d", i);
     WriteAt(num, x, y);
 }
 
-void FEHLCD::WriteAt(float f, int x, int y)
-{
+void FEHLCD::WriteAt(float f, int x, int y) {
     char num[50];
 
     sprintf(num, "%-0.3f", f);
     WriteAt(num, x, y);
 }
 
-void FEHLCD::WriteAt(double d, int x, int y)
-{
+void FEHLCD::WriteAt(double d, int x, int y) {
     WriteAt((float)d, x, y);
 }
 
-void FEHLCD::WriteAt(bool b, int x, int y)
-{
+void FEHLCD::WriteAt(bool b, int x, int y) {
     if (b)
     {
         WriteAt("true", x, y);
-    }
-    else
+    } else
     {
         WriteAt("false", x, y);
     }
 }
 
-void FEHLCD::WriteAt(char c, int x, int y)
-{
+void FEHLCD::WriteAt(char c, int x, int y) {
     WriteCharAt(x, y, c);
 }
 
 // Write to Row, Column
 
-void FEHLCD::WriteRC(const char *str, int row, int col)
-{
+void FEHLCD::WriteRC(const char* str, int row, int col) {
     int x, y;
 
     y = (int)(row * CHAR_HEIGHT * _fontScale);
@@ -487,8 +456,7 @@ void FEHLCD::WriteRC(const char *str, int row, int col)
     WriteAt(str, x, y);
 }
 
-void FEHLCD::WriteRC(int i, int row, int col)
-{
+void FEHLCD::WriteRC(int i, int row, int col) {
     int x, y;
 
     y = (int)(row * CHAR_HEIGHT * _fontScale);
@@ -496,8 +464,7 @@ void FEHLCD::WriteRC(int i, int row, int col)
     WriteAt(i, x, y);
 }
 
-void FEHLCD::WriteRC(float f, int row, int col)
-{
+void FEHLCD::WriteRC(float f, int row, int col) {
     int x, y;
 
     y = (int)(row * CHAR_HEIGHT * _fontScale);
@@ -505,8 +472,7 @@ void FEHLCD::WriteRC(float f, int row, int col)
     WriteAt(f, x, y);
 }
 
-void FEHLCD::WriteRC(double d, int row, int col)
-{
+void FEHLCD::WriteRC(double d, int row, int col) {
     int x, y;
 
     y = (int)(row * CHAR_HEIGHT * _fontScale);
@@ -514,8 +480,7 @@ void FEHLCD::WriteRC(double d, int row, int col)
     WriteAt(d, x, y);
 }
 
-void FEHLCD::WriteRC(bool b, int row, int col)
-{
+void FEHLCD::WriteRC(bool b, int row, int col) {
     int x, y;
 
     y = (int)(row * CHAR_HEIGHT * _fontScale);
@@ -523,8 +488,7 @@ void FEHLCD::WriteRC(bool b, int row, int col)
     WriteAt(b, x, y);
 }
 
-void FEHLCD::WriteRC(char c, int row, int col)
-{
+void FEHLCD::WriteRC(char c, int row, int col) {
     int x, y;
 
     y = (int)(row * CHAR_HEIGHT * _fontScale);
@@ -533,8 +497,7 @@ void FEHLCD::WriteRC(char c, int row, int col)
 }
 
 // Write to the screen
-void FEHLCD::Write(const char *str)
-{
+void FEHLCD::Write(const char* str) {
     int i = 0;
     CheckLine();
     while (str[i] != '\0')
@@ -545,95 +508,81 @@ void FEHLCD::Write(const char *str)
     }
 }
 
-void FEHLCD::Write(int i)
-{
+void FEHLCD::Write(int i) {
     char num[50];
     sprintf(num, "%d", i);
     Write(num);
 }
 
-void FEHLCD::Write(float f)
-{
+void FEHLCD::Write(float f) {
     char num[50];
 
     sprintf(num, "%-0.3f", f);
     Write(num);
 }
 
-void FEHLCD::Write(double d)
-{
+void FEHLCD::Write(double d) {
     Write((float)d);
 }
 
-void FEHLCD::Write(bool b)
-{
+void FEHLCD::Write(bool b) {
     if (b)
     {
         Write("true");
-    }
-    else
+    } else
     {
         Write("false");
     }
 }
 
-void FEHLCD::Write(char c)
-{
+void FEHLCD::Write(char c) {
     CheckLine();
     WriteChar(_currentline, _currentchar, c);
     NextChar();
 }
 
 // Write to the screeen and advance to next line
-void FEHLCD::WriteLine(const char *str)
-{
+void FEHLCD::WriteLine(const char* str) {
     CheckLine();
     Write(str);
     NextLine();
 }
 
-void FEHLCD::WriteLine(std::string str)
-{
+void FEHLCD::WriteLine(std::string str) {
     WriteLine(str.c_str());
 }
 
-void FEHLCD::WriteLine(int i)
-{
+void FEHLCD::WriteLine(int i) {
     CheckLine();
     Write(i);
     NextLine();
 }
 
-void FEHLCD::WriteLine(float f)
-{
+void FEHLCD::WriteLine(float f) {
     CheckLine();
     Write(f);
     NextLine();
 }
 
-void FEHLCD::WriteLine(double d)
-{
+void FEHLCD::WriteLine(double d) {
     CheckLine();
     Write(d);
     NextLine();
 }
 
-void FEHLCD::WriteLine(bool b)
-{
+void FEHLCD::WriteLine(bool b) {
     CheckLine();
     Write(b);
     NextLine();
 }
 
-void FEHLCD::WriteLine(char c)
-{
+void FEHLCD::WriteLine(char c) {
     CheckLine();
     Write(c);
     NextLine();
 }
 
-unsigned int FEHLCD::ScaleColor(unsigned int color, float scale)
-{
+unsigned int FEHLCD::ScaleColor(unsigned int color, float scale) {
     unsigned int r = (color >> 16) % 0x100;
     unsigned int g = (color >> 8) % 0x100;
     unsigned int b = color % 0x100;
@@ -650,29 +599,25 @@ unsigned int FEHLCD::ScaleColor(unsigned int color, float scale)
     return (r << 16) + (g << 8) + b;
 }
 
-void FEHLCD::_Clear()
-{
+void FEHLCD::_Clear() {
     // Currently takes in a 24-bit color as input
     TPixel rgbValues = tigrRGB((char)(_backcolor >> 16), (char)(_backcolor >> 8), (char)_backcolor);
     tigrClear(screen, rgbValues);
 }
 
-void FEHLCD::WriteChar(int row, int col, char c)
-{
+void FEHLCD::WriteChar(int row, int col, char c) {
     if (row == _currentline)
     {
         // For the current line, use _currentY
         WriteCharAt(2 + (int)(col * CHAR_WIDTH * _fontScale), 3 + _currentY, c);
-    }
-    else
+    } else
     {
         // For other lines (used by things like WriteRC), calculate position from row
         WriteCharAt(2 + (int)(col * CHAR_WIDTH * _fontScale), 3 + (int)(row * CHAR_HEIGHT * _fontScale), c);
     }
 }
 
-void FEHLCD::WriteCharAt(int x, int y, char c)
-{
+void FEHLCD::WriteCharAt(int x, int y, char c) {
     // Force X and Y to be positive
     while (x < 0)
     {
@@ -741,24 +686,21 @@ void FEHLCD::WriteCharAt(int x, int y, char c)
     }
 }
 
-unsigned int FEHLCD::Convert24BitColorTo16Bit(unsigned int color)
-{
+unsigned int FEHLCD::Convert24BitColorTo16Bit(unsigned int color) {
     unsigned char r = (color & 0xFF0000u) >> 16;
     unsigned char g = (color & 0x00FF00u) >> 8;
     unsigned char b = (color & 0x0000FFu);
     return ConvertRGBColorTo16Bit(r, g, b);
 }
 
-unsigned int FEHLCD::ConvertRGBColorTo16Bit(unsigned char r, unsigned char g, unsigned char b)
-{
+unsigned int FEHLCD::ConvertRGBColorTo16Bit(unsigned char r, unsigned char g, unsigned char b) {
     unsigned int ru = r >> 2;
     unsigned int gu = g >> 2;
     unsigned int bu = b >> 2;
     return (ru << 12) | (gu << 6) | bu;
 }
 
-void FEHLCD::NextLine()
-{
+void FEHLCD::NextLine() {
     if (_currentchar > 0)
     {
         _currentline++;
@@ -767,8 +709,7 @@ void FEHLCD::NextLine()
     }
 }
 
-void FEHLCD::CheckLine()
-{
+void FEHLCD::CheckLine() {
     if (_currentline >= _maxlines || _currentY >= _height)
     {
         _currentline = 0;
@@ -777,8 +718,7 @@ void FEHLCD::CheckLine()
     }
 }
 
-void FEHLCD::NextChar()
-{
+void FEHLCD::NextChar() {
     _currentchar++;
     if (_currentchar == _maxcols)
     {
@@ -792,13 +732,11 @@ void FEHLCD::NextChar()
 */
 namespace FEHIcon
 {
-    Icon::Icon()
-    {
+    Icon::Icon() {
     }
 
     /* Icon function to set position, size, label, and color */
-    void Icon::SetProperties(char name[20], int start_x, int start_y, int w, int h, unsigned int c, unsigned int tc)
-    {
+    void Icon::SetProperties(char name[20], int start_x, int start_y, int w, int h, unsigned int c, unsigned int tc) {
         strcpy(label, name);
         x_start = start_x;
         y_start = start_y;
@@ -812,12 +750,11 @@ namespace FEHIcon
     }
 
     /* Icon function to draw it and write label */
-    void Icon::Draw()
-    {
+    void Icon::Draw() {
         LCD.SetFontColor(color);
         LCD.DrawRectangle(x_start, y_start, width, height);
         LCD.SetFontColor(textcolor);
-       
+
         // Center text using current font scale
         float fs = LCD.GetFontScale();
         int charWidth = (int)(CHAR_WIDTH * fs);
@@ -829,8 +766,7 @@ namespace FEHIcon
     }
 
     /* Icon function to make the icon selected and set */
-    void Icon::Select()
-    {
+    void Icon::Select() {
         LCD.SetFontColor(color);
         LCD.DrawRectangle(x_start + 1, y_start + 1, width - 2, height - 2);
         LCD.DrawRectangle(x_start + 2, y_start + 2, width - 4, height - 4);
@@ -839,8 +775,7 @@ namespace FEHIcon
     }
 
     /* Icon function to make the icon deselected and not set */
-    void Icon::Deselect()
-    {
+    void Icon::Deselect() {
         LCD.SetFontColor(BLACK);
         LCD.DrawRectangle(x_start + 3, y_start + 3, width - 6, height - 6);
         LCD.DrawRectangle(x_start + 2, y_start + 2, width - 4, height - 4);
@@ -849,8 +784,7 @@ namespace FEHIcon
     }
 
     /* Icon function to see if it has been pressed */
-    int Icon::Pressed(float x, float y, int mode)
-    {
+    int Icon::Pressed(float x, float y, int mode) {
         if (x >= x_start && x <= x_end && y >= y_start && y <= y_end)
         {
             LCD.Touch(&x, &y);
@@ -861,8 +795,7 @@ namespace FEHIcon
                     if (!set)
                     {
                         Select();
-                    }
-                    else if (set)
+                    } else if (set)
                     {
                         Deselect();
                     }
@@ -874,8 +807,7 @@ namespace FEHIcon
     }
 
     /* Icon function to wait while it is pressed */
-    int Icon::WhilePressed(float xi, float yi)
-    {
+    int Icon::WhilePressed(float xi, float yi) {
         float x = xi, y = yi;
         while (Pressed(x, y, 1))
         {
@@ -886,8 +818,7 @@ namespace FEHIcon
     }
 
     /* Icon function to change the label of an icon with a string */
-    void Icon::ChangeLabelString(const char new_label[])
-    {
+    void Icon::ChangeLabelString(const char new_label[]) {
         if (strcmp(label, new_label))
         {
             strcpy(label, new_label);
@@ -898,8 +829,7 @@ namespace FEHIcon
     }
 
     /* Icon function to change the label of an icon with a float */
-    void Icon::ChangeLabelFloat(float val)
-    {
+    void Icon::ChangeLabelFloat(float val) {
         int length_i = strlen(label);
         int d, r;
         /* Convert float to string so it can be auto-centered in icon */
@@ -908,8 +838,7 @@ namespace FEHIcon
             d = (int)val;
             r = (int)((val - d) * 1000);
             sprintf(label, "%d.%03d", d, r);
-        }
-        else
+        } else
         {
             val *= -1;
             d = (int)val;
@@ -926,8 +855,7 @@ namespace FEHIcon
     }
 
     /* Icon function to change the label of an icon with a int */
-    void Icon::ChangeLabelInt(int val)
-    {
+    void Icon::ChangeLabelInt(int val) {
         int length_i = strlen(label);
 
         /* Convert int to string so it can be auto-centered in icon */
@@ -943,8 +871,7 @@ namespace FEHIcon
     }
 
     /* Function to draw an array of icons in a given space and size and label them */
-    void DrawIconArray(Icon icon[], int rows, int cols, int top, int bot, int left, int right, char labels[][20], unsigned int col, unsigned int txtcol)
-    {
+    void DrawIconArray(Icon icon[], int rows, int cols, int top, int bot, int left, int right, char labels[][20], unsigned int col, unsigned int txtcol) {
         int xs = left;
         int ys = top;
         float total_w = (LCD_WIDTH - left - right);
