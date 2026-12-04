@@ -10,6 +10,11 @@ struct {
     float dt;
 } DeltaTime;
 
+void init_DeltaTime() {
+    DeltaTime.FPS = 0;
+    DeltaTime.dt = 0.0f;
+}
+
 void calcFPS(bool print_fps) {
     DeltaTime.dt = tigrTime();
     DeltaTime.FPS = (int)(1 / DeltaTime.dt);

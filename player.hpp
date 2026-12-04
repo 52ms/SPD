@@ -1,15 +1,19 @@
 #ifndef PLAYER_HPP
 #define PLAYER_HPP
+
 #include "FEHLCD.h"
+#include "delta_time.hpp"
 // #include <stdbool.h> // Probably not needed
 
-#define PLAYER_START_X 0
-#define PLAYER_START_Y 80
+#define PLAYER_START_X 0.0f
+#define PLAYER_START_Y 80.0f
 
 #define SPRITE_WIDTH 34
 #define SPRITE_HEIGHT 47
 
-#define MOVESPEED 1
+#define MOVESPEED 25.0f
+
+#define GRAVITY -9.8f
 
 typedef enum {
     STAND_LEFT,
@@ -46,8 +50,11 @@ typedef struct {
 
 class Player {
 private:
-    int pos_x; // Left x pos
-    int pos_y; // Feet pos
+    float pos_x; // Left x pos
+    float pos_y; // Feet pos
+
+    float vel_y; // Y velocity
+
     int screen_x;  // Position on the screen -- because pos_x can go off screen, so we want the screen to scroll with the player as he moves
     int screen_y;
     int last_direction;
@@ -79,8 +86,8 @@ public:
     FEHImage Sprites[NUMOFSPRITES];
 
     int animationDirection;
-    int walk_Left_animations[4] = {WALK1_LEFT, WALK2_LEFT,  WALK3_LEFT,  WALK2_LEFT};
-    int walk_Right_animations[4] =  {WALK1_RIGHT, WALK2_RIGHT, WALK3_RIGHT, WALK2_RIGHT};
+    int walk_Left_animations[4] = { WALK1_LEFT, WALK2_LEFT,  WALK3_LEFT,  WALK2_LEFT };
+    int walk_Right_animations[4] = { WALK1_RIGHT, WALK2_RIGHT, WALK3_RIGHT, WALK2_RIGHT };
     int selected_sprite;
 
 
@@ -104,7 +111,7 @@ Player::Player() {
     timeStart = 0;
     timeNow = 0;
     animationCount = 0;
-
+    vel_y = 0;
 
 
     //opens every sprite image into the Sprites Array
@@ -121,20 +128,26 @@ void Player::move(Direction dir) {
     case UP:
         if (isOnGround()) {
 
-            for (int i = 3;i>0;i--) {
-                //next animation step
+            // for (int i = 3;i > 0;i--) {
+            //     //next animation step
 
-                for (int j = 2;j >= 0;j--) {
-                    pos_y -= MOVESPEED + i;
-                    if (pos_y<0) {
-                        pos_y = 0;
-                        break; }
-                    if (last_direction==RIGHT) {
-                        selected_sprite = JUMP_RIGHT; }
-                    else {selected_sprite = JUMP_LEFT;}
-                        
-                }
-            }
+            //     for (int j = 2;j >= 0;j--) {
+            //         pos_y -= MOVESPEED + i;
+            //         if (pos_y < 0) {
+            //             pos_y = 0;
+            //             break;
+            //         }
+            //         if (last_direction == RIGHT) {
+            //             selected_sprite = JUMP_RIGHT;
+            //         } else { selected_sprite = JUMP_LEFT; }
+
+            //     }
+            // }
+
+            this->vel_y = 3.1f;
+            if (last_direction == RIGHT) {
+                selected_sprite = JUMP_RIGHT;
+            } else { selected_sprite = JUMP_LEFT; }
         } else if (!isOnGround()) {
             //does nothing
 
@@ -154,11 +167,14 @@ void Player::move(Direction dir) {
 
     case LEFT: // moves pos_x to the left and clamps to the left edge
         if (isOnGround()) {
+            // Only update animation when player is on ground
             updateAnimation(timeNow); // if on ground choose walking animation
+        } else {
+            selected_sprite = FALL_LEFT;
         }
-        pos_x -= MOVESPEED;
-        if (pos_x < 0) {
-            pos_x = 0;
+        pos_x -= MOVESPEED * DeltaTime.dt;
+        if (pos_x < 0.0f) {
+            pos_x = 0.0f;
         }
         last_direction = LEFT;
         break;
@@ -168,10 +184,12 @@ void Player::move(Direction dir) {
     case RIGHT: // moves pos_x to the right and clamps to the right edge
         if (isOnGround()) {
             updateAnimation(timeNow); // if on ground choose walking animation
+        } else {
+            selected_sprite = FALL_RIGHT;
         }
-        pos_x += MOVESPEED;
-        if (pos_x > 320 - SPRITE_WIDTH) { // keeps playr on screen
-            pos_x = 320 - SPRITE_WIDTH;
+        pos_x += MOVESPEED * DeltaTime.dt;
+        if (pos_x > 320.0f - SPRITE_WIDTH) { // keeps playr on screen
+            pos_x = 320.0f - SPRITE_WIDTH;
         }
         last_direction = RIGHT;
         break;
@@ -183,7 +201,7 @@ void Player::move(Direction dir) {
         } else { selected_sprite = STAND_LEFT; }
         break;
 
-        default:
+    default:
         std::cout << "Error in move";
         break;
 
@@ -191,7 +209,7 @@ void Player::move(Direction dir) {
 
 }
 bool Player::isInBounds() {
-    if ((pos_x <= 320 - SPRITE_WIDTH) && (pos_x >= 0) && ((pos_y >= 0) && (pos_y <= 240 - SPRITE_HEIGHT))) {
+    if ((pos_x <= 320.0f - SPRITE_WIDTH) && (pos_x >= 0.0f) && ((pos_y >= 0.0f) && (pos_y <= 240.0f - SPRITE_HEIGHT))) {
         return true;
     } else { return false; }
 }
@@ -199,8 +217,8 @@ bool Player::isInBounds() {
 
 
 bool Player::isOnGround() {
-    
-    
+
+
     return true; // testing purposes
 
 }
@@ -210,25 +228,30 @@ bool Player::isOnWall() {
 // drawPlayer takes the FEH image for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
 void Player::drawPlayer(int desired_sprite) {
-    (Sprites[desired_sprite]).Draw(pos_x, pos_y); //draw in start position
+    // this->pos_y -= this->vel_y * DeltaTime.dt * MOVESPEED; // doing -= because inverted y
+    // if (!this->isOnGround()) {
+    // this->vel_y += GRAVITY * DeltaTime.dt * MOVESPEED; // doing += because inverted y
+    // }
+
+    (Sprites[desired_sprite]).Draw((int)pos_x, (int)pos_y); //draw in start position
 }
 
 void Player::updateAnimation(float startTime) {
-    if (dir_copy != animationDirection) {animationCount=0,timeNow=TimeNowMSec();} // if movement changes direction, reset animation count (start at walk)
+    if (dir_copy != animationDirection) { animationCount = 0, timeNow = TimeNowMSec(); } // if movement changes direction, reset animation count (start at walk)
     switch (dir_copy) {
-        case LEFT:
-        selected_sprite=walk_Left_animations[animationCount];
+    case LEFT:
+        selected_sprite = walk_Left_animations[animationCount];
         break;
-        case RIGHT:
-         selected_sprite=walk_Right_animations[animationCount];
-         break;
+    case RIGHT:
+        selected_sprite = walk_Right_animations[animationCount];
+        break;
     }
-    if (TimeNowMSec()-startTime>=100) {
+    if (TimeNowMSec() - startTime >= 100) {
         animationCount++;
-        if (animationCount==4) {animationCount=0;}
+        if (animationCount == 4) { animationCount = 0; }
         timeNow = TimeNowMSec();
-        }
     }
+}
 
 
 

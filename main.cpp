@@ -56,8 +56,7 @@ World world = World();
 // test
 // We want the main() function to be as debloated as possible
 int main() {
-    // game.state = Playing;
-    //test to draw player in playing state
+    init_DeltaTime();
 
     while (1) {
         LCD.Clear(); // First clear the window so everything can be drawn properly
@@ -92,11 +91,11 @@ int main() {
             } else if (!Keyboard.isPressed(KEY_ESCAPE)) {
                 is_esc_pressed = false;
             }
-// prevents movement glitches from running 2 ways at once. idea credit gemini :(
+            // prevents movement glitches from running 2 ways at once. idea credit gemini :(
             if (game.state != Paused) {
-                bool up    = Keyboard.isPressed(KEY_W);
-                bool left  = Keyboard.isPressed(KEY_A);
-                bool down  = Keyboard.isPressed(KEY_S);
+                bool up = Keyboard.isPressed(KEY_W);
+                bool left = Keyboard.isPressed(KEY_A);
+                bool down = Keyboard.isPressed(KEY_S);
                 bool right = Keyboard.isPressed(KEY_D);
 
                 if (up) {
