@@ -115,8 +115,10 @@ int main() {
             // NOTE: world.draw() also detects collisions with the player
             world.draw();
 
-            // Want to draw the player before the pause menu
-            player.update();
+            // Want to draw the player before the pause 
+            if (game.state != Paused) {
+                player.update();
+            }
             player.drawPlayer((player.selected_sprite));
 
             calcFPS(game.state == Playing); // the true is to show the FPS

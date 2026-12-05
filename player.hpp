@@ -61,8 +61,6 @@ private:
     float pos_x_initial;
     float pos_y_initial;
 
-    float vel_y; // Y velocity
-
     int last_direction;
     float timeNow;
     float timeStart;
@@ -106,6 +104,8 @@ public:
     int width;
     int height;
 
+    float vel_y; // Y velocity
+
     bool is_on_ground;
 
     void move(Direction);
@@ -114,8 +114,8 @@ public:
     bool isOnWall();
     void drawPlayer(int desired_sprite);
     void updateAnimation(float timeNow);
-    void handleCollisions();
     void update();
+    void resetPos();
 };
 
 Player player = Player();
@@ -200,7 +200,15 @@ void Player::move(Direction dir) {
             selected_sprite = JUMP_LEFT;
         } else { selected_sprite = FALL_LEFT; }
 
-        pos_x -= MOVESPEED * DeltaTime.dt;
+
+        // this->offset_x = this->pos_x - MIN_PLAYER_X;
+        if (this->offset_x > 0 && this->pos_x >= PLAYER_START_X) {
+            pos_x -= MOVESPEED * DeltaTime.dt;
+        } else {
+            player.offset_x = 0;
+            player.pos_x = PLAYER_START_X;
+            player.draw_x = PLAYER_START_X;
+        }
         // if (pos_x < 0.0f) {
         //     pos_x = 0.0f;
         // }
@@ -261,6 +269,8 @@ bool Player::isOnWall() {
     return false;
 }
 
+
+
 // Update things like the y position (from gravity)
 // Handle collisions
 void Player::update() {
@@ -311,6 +321,14 @@ void Player::updateAnimation(float startTime) {
     }
 }
 
-
+void Player::resetPos() {
+    pos_x = PLAYER_START_X;
+    pos_y = PLAYER_START_Y;
+    draw_x = PLAYER_START_X;
+    draw_y = PLAYER_START_Y;
+    offset_x = 0.0f;
+    offset_y = 0.0f;
+    vel_y = 0.0f;
+}
 
 #endif  // PLAYER_HPP

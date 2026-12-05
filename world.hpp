@@ -302,6 +302,18 @@ void World::draw() {
 
 
             const BlockType block = asciiToBlock(this->level_dat[i][j]);
+            const float min_player_x = player.pos_x;
+            const float max_player_x = player.pos_x + player.width;
+            const float min_player_y = player.pos_y - player.height; // Head pos
+            const float max_player_y = player.pos_y; // Feet pos
+
+            const float min_block_x = block_x;
+            const float max_block_x = block_x + BLOCK_SIZE_X;
+            // const float min_block_y = block_y - BLOCK_SIZE_Y;
+            // const float max_block_y = block_y;
+            const float min_block_y = block_y;
+            const float max_block_y = block_y + BLOCK_SIZE_Y;
+
             if (block == Platform) {
                 // printf("Placing platform at (%d, %d)\n", j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y);
                 // Detect collsiosns with player
@@ -310,17 +322,6 @@ void World::draw() {
                 // |
                 // |
                 // Y+
-                const float min_player_x = player.pos_x;
-                const float max_player_x = player.pos_x + player.width;
-                const float min_player_y = player.pos_y - player.height; // Head pos
-                const float max_player_y = player.pos_y; // Feet pos
-
-                const float min_block_x = block_x;
-                const float max_block_x = block_x + BLOCK_SIZE_X;
-                // const float min_block_y = block_y - BLOCK_SIZE_Y;
-                // const float max_block_y = block_y;
-                const float min_block_y = block_y;
-                const float max_block_y = block_y + BLOCK_SIZE_Y;
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
                     // printf("found collision\n");
                     // # --------- X+
@@ -345,6 +346,7 @@ void World::draw() {
                         } else {
                             // Player on bottom of block
                             player.pos_y = max_block_y + player.height; // Set head at bottom of block 
+                            player.vel_y = 0.0f;
                         }
                     } else {
                         // Detect left or right collision
@@ -363,11 +365,19 @@ void World::draw() {
                 LCD.SetFontColor(0x00aa00);
                 LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Spike) {
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
+                    // Restart Level
+                    player.resetPos();
+                }
 
+                LCD.SetFontColor(0x444444);
+                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Puddle) {
-
+                LCD.SetFontColor(0x0000ff);
+                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Trash) {
-
+                LCD.SetFontColor(0x00ff00);
+                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             }
         }
     }
