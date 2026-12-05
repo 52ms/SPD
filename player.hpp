@@ -12,6 +12,9 @@
 #define SPRITE_WIDTH 34
 #define SPRITE_HEIGHT 47
 
+// #define HITBOX_WIDTH 25
+// #define HITBOX_HEIGHT 47
+
 #define MOVESPEEDMULTIPLIER 75.0f
 #define SPRINTCONSTANT 2.0f
 
@@ -138,6 +141,8 @@ Player::Player() {
 
     width = SPRITE_WIDTH;
     height = SPRITE_HEIGHT;
+    // width = HITBOX_WIDTH;
+    // height = HITBOX_HEIGHT;
 
     is_on_ground = false;
 
@@ -299,6 +304,7 @@ void Player::update() {
 
 // drawPlayer takes the FEH image for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
+// const int diff_x = SPRITE_WIDTH - HITBOX_WIDTH;
 void Player::drawPlayer(int desired_sprite) {
     (Sprites[desired_sprite]).Draw(draw_x, draw_y - player.height); //draw in start position
     // LCD.FillRectangle(this->draw_x, this->draw_y - this->height, this->width, this->height);

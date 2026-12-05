@@ -9,6 +9,7 @@
 
 #include "Player.hpp" // Getting player position for offsetting the drawing of blocks
 #include "FEHLCD.h" // Drawing
+#include "FEHImages.h"
 
 #ifndef GAME_SCREEN_WIDTH
 #define GAME_SCREEN_WIDTH 320
@@ -53,6 +54,10 @@ private:
     // Remember:
     // names[10][20] has 10 names -- each name has 20 characters
 
+    FEHImage platform;
+    FEHImage spike;
+    FEHImage puddle;
+    FEHImage trash;
 
     void freeLevelMem();
 public:
@@ -73,7 +78,10 @@ World::World() {
         level_backgrounds[i].Open(level_paths[i]);
     }
 
-
+    platform.Open("./Images/platform.png");
+    spike.Open("./Images/spike.png");
+    puddle.Open("./Images/puddle.png");
+    trash.Open("./Images/trash.png");
 }
 
 World::~World() {
@@ -362,8 +370,9 @@ void World::draw() {
 
                 }
 
-                LCD.SetFontColor(0x00aa00);
-                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+                this->platform.Draw(place_block_x, place_block_y);
+                // LCD.SetFontColor(0x00aa00);
+                // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Spike) {
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
                     // Restart Level
