@@ -290,8 +290,8 @@ void Player::update() {
 // drawPlayer takes the FEH image for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
 void Player::drawPlayer(int desired_sprite) {
-    // (Sprites[desired_sprite]).Draw(draw_x, draw_y); //draw in start position
-    LCD.FillRectangle(this->draw_x, this->draw_y - this->height, this->width, this->height);
+    (Sprites[desired_sprite]).Draw(draw_x, draw_y - player.height); //draw in start position
+    // LCD.FillRectangle(this->draw_x, this->draw_y - this->height, this->width, this->height);
 }
 
 void Player::updateAnimation(float startTime) {
