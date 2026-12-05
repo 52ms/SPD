@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <string>
 
+#include "Player.hpp" // Getting player position for offsetting the drawing of blocks
 #include "FEHLCD.h" // Drawing
 
 #ifndef GAME_SCREEN_WIDTH
@@ -15,6 +16,8 @@
 #ifndef GAME_SCREEN_HEIGHT
 #define GAME_SCREEN_HEIGHT 240
 #endif
+
+#define NUM_LEVELS 12
 
 typedef enum {
 
@@ -45,11 +48,9 @@ private:
         "./Images/level_12.png"
     };
 
-    FEHImage level_backgrounds[12];
+    FEHImage level_backgrounds[NUM_LEVELS];
     // Remember:
     // names[10][20] has 10 names -- each name has 20 characters
-
-
 
 
     void freeLevelMem();
@@ -60,12 +61,14 @@ public:
     void draw();
 };
 
+World world = World();
+
 World::World() {
     level_dat = NULL;
     level_x_size = 0;
     level_y_size = 0;
     //load all backgrounds? maybe switch to only one if performance issues.
-    for (int i=0;i<NUM_LEVELS;i++) {
+    for (int i = 0;i < NUM_LEVELS;i++) {
         level_backgrounds[i].Open(level_paths[i]);
     }
 
@@ -191,20 +194,17 @@ void World::loadLevel(unsigned int level_num) {
         ++level_dat_x;
     }
 
-    printf("Printing level:\n");
-    for (unsigned int y = 0; y < this->level_y_size; ++y) {
-        for (unsigned int x = 0; x < this->level_x_size; ++x) {
-            printf("%c, ", this->level_dat[y][x]);
-        }
-        printf("\n");
-    }
+    // printf("Printing level:\n");
+    // for (unsigned int y = 0; y < this->level_y_size; ++y) {
+    //     for (unsigned int x = 0; x < this->level_x_size; ++x) {
+    //         printf("%c, ", this->level_dat[y][x]);
+    //     }
+    //     printf("\n");
+    // }
 
     // Free the allocated memory
     free(file_data);
 }
-
-#define BLOCK_SIZE_X 20 // 32 across
-#define BLOCK_SIZE_Y 20 // 24 up
 
 typedef enum {
     Platform,
@@ -230,24 +230,73 @@ BlockType asciiToBlock(char letter) {
     }
 }
 
+// https://dev.to/pratyush_mohanty_6b8f2749/the-math-behind-bounding-box-collision-detection-aabb-vs-obbseparate-axis-theorem-1gdn
+bool isColliding(float min_x1, float max_x1, float min_y1, float max_y1, float min_x2, float max_x2, float min_y2, float max_y2) {
+    return ((min_x1 <= max_x2 && max_x1 >= min_x2) && (min_y1 <= max_y2 && max_y1 >= min_y2));
+}
+
+#define BLOCK_SIZE_X 20 // 32 across
+#define BLOCK_SIZE_Y 20 // 24 up
+
 void World::draw() {
     if (this->level_dat == NULL) {
         printf("Error: In function World::draw: level data not loaded\n");
         return;
     }
-    level_backgrounds[level_num_copy-1].Draw(0,0);
+    level_backgrounds[level_num_copy - 1].Draw(0, 0);
     for (unsigned int i = 0; i < this->level_y_size; ++i) {
         for (unsigned int j = 0; j < this->level_x_size; ++j) {
 
             // Start from bottom then build up
-            int place_block_x = j * BLOCK_SIZE_X;
-            int place_block_y = (GAME_SCREEN_HEIGHT - BLOCK_SIZE_Y) - ((this->level_y_size - i - 1) * BLOCK_SIZE_Y);
+            int place_block_x = j * BLOCK_SIZE_X - player.offset_x;
+            int place_block_y = (GAME_SCREEN_HEIGHT - BLOCK_SIZE_Y) - ((this->level_y_size - i - 1) * BLOCK_SIZE_Y) + player.offset_y;
+
+            int draw_width = BLOCK_SIZE_X;
+            int draw_height = BLOCK_SIZE_Y;
+
+            // Clip x
+            if (place_block_x + BLOCK_SIZE_X > GAME_SCREEN_WIDTH) {
+                if (GAME_SCREEN_WIDTH - place_block_x > 0) {
+                    draw_width = GAME_SCREEN_WIDTH - place_block_x;
+                } else {
+                    continue; // Skip; Off screen
+                }
+            } else if (place_block_x < 0) {
+                if (place_block_x + BLOCK_SIZE_X > 0) {
+                    draw_width = place_block_x + BLOCK_SIZE_X;
+                    place_block_x = 0; // Have to move the start draw spot too
+                } else {
+                    continue; // Skip; Off screen
+                }
+            }
+
+            // Clip Y
+            if (place_block_y + BLOCK_SIZE_Y > GAME_SCREEN_HEIGHT) {
+                if (GAME_SCREEN_HEIGHT - place_block_y > 0) {
+                    draw_height = GAME_SCREEN_HEIGHT - place_block_y;
+                } else {
+                    continue; // Skip; Off Screen
+                }
+            } else if (place_block_y < 0) {
+                if (place_block_y + BLOCK_SIZE_Y > 0) {
+                    draw_height = place_block_y + BLOCK_SIZE_Y;
+                    place_block_y = 0; // Have to move the start draw spot too
+                } else {
+                    continue; // Skip; Off screen
+                }
+            }
+
+
+            // Detect collsiosns with player
+            // if (isColliding(player.pos_x, player.pos_x + player.height, player.pos_y, player.pos_y - player.height, )) {
+
+            // }
 
             switch (asciiToBlock(this->level_dat[i][j])) {
             case Platform:
                 // printf("Placing platform at (%d, %d)\n", j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y);
                 LCD.SetFontColor(0x00aa00);
-                LCD.FillRectangle(place_block_x, place_block_y, BLOCK_SIZE_X, BLOCK_SIZE_Y);
+                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
                 break;
             case Spike:
                 break;

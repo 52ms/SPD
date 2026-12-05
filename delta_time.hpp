@@ -23,7 +23,7 @@ void calcFPS(bool print_fps) {
         std::string FPS_print = "FPS: " + std::to_string(DeltaTime.FPS);
 
         LCD.SetFontColor(0xffffff);
-        LCD.FillRectangle(0, 0, 80, 10);
+        LCD.FillRectangle(0, 0, 60, 12);
         LCD.SetFontScale(0.5);
         LCD.SetFontColor(0x000000);
         LCD.WriteAt(FPS_print.c_str(), 0, 0);

@@ -28,8 +28,6 @@
 #define CENTER_POS_X(width) ((GAME_SCREEN_WIDTH / 2) - (width / 2)) // Returns the X coordinate for a width 
 #define CENTER_POS_Y(height) ((GAME_SCREEN_HEIGHT / 2) - (height / 2))
 
-const int NUM_LEVELS = 12;
-
 typedef enum {
     Menu,
     Playing,
@@ -381,8 +379,8 @@ void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_do
                 this->state = Playing;
             } else if (mouse_y >= BUTTON_SPACING * 2 && mouse_y <= BUTTON_SPACING * 2 + button_height) {
                 // Stats
-                this->state = Menu;
                 this->menu_state = Stats;
+                this->state = Menu;
             } else if (mouse_y >= BUTTON_SPACING * 3 && mouse_y <= BUTTON_SPACING * 3 + button_height) {
                 // Defenestrate
 
@@ -391,8 +389,8 @@ void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_do
                 *jumpoffabridge = 0;
             } else if (mouse_y >= BUTTON_SPACING * 4 && mouse_y <= BUTTON_SPACING * 4 + button_height) {
                 // Main Menu
-                this->state = Menu;
                 this->menu_state = MainMenu;
+                this->state = Menu;
             }
         }
     }

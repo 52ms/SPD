@@ -50,9 +50,6 @@ Game game = Game(); // Contains information about the game state
 float mouse_x = 0, mouse_y = 0;
 bool is_mouse_down = false;
 
-Player player = Player();
-World world = World();
-
 // test
 // We want the main() function to be as debloated as possible
 int main() {
@@ -74,8 +71,6 @@ int main() {
                 world.loadLevel(game.level_to_load);
                 game.level_to_load = -1;
             }
-
-            world.draw();
 
             static bool is_esc_pressed = false;
             if (Keyboard.isPressed(KEY_ESCAPE) && !is_esc_pressed) {
@@ -117,10 +112,14 @@ int main() {
                 }
             }
 
+            // NOTE: world.draw() also detects collisions with the player
+            world.draw();
+
             // Want to draw the player before the pause menu
+            player.update();
             player.drawPlayer((player.selected_sprite));
 
-            calcFPS(true);
+            calcFPS(true); // the true is to show the FPS
 
             if (game.state == Paused) {
                 game.drawPauseMenu();
