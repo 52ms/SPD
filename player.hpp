@@ -68,9 +68,6 @@ private:
     float timeStart;
     int animationCount;
 
-    int width;
-    int height;
-
     int dir_copy;
 
     const char* spritePaths[NUMOFSPRITES] = {
@@ -100,11 +97,16 @@ public:
     int selected_sprite;
 
     float pos_x; // Left x pos
-    float pos_y; // Feet pos -- remember: this position is MORE than the head position
+    float pos_y; // FEET pos -- remember: this position is MORE than the head position
     float offset_x; // How far away the player player position is from the max screen position
     float offset_y;
     int draw_x; // Where to draw the player on the screen
     int draw_y;
+
+    int width;
+    int height;
+
+    bool is_on_ground;
 
     void move(Direction);
     bool isInBounds();
@@ -136,6 +138,8 @@ Player::Player() {
 
     width = SPRITE_WIDTH;
     height = SPRITE_HEIGHT;
+
+    is_on_ground = false;
 
     //opens every sprite image into the Sprites Array
     for (int i = 0;i < NUMOFSPRITES;i++) {
@@ -247,7 +251,8 @@ bool Player::isInBounds() { // might be useless... maybe adjust to being within 
 
 
 bool Player::isOnGround() {
-    return pos_y >= PLAYER_START_Y; // testing purposes: fake floor at start y
+    // return pos_y >= PLAYER_START_Y; // testing purposes: fake floor at start y
+    return this->is_on_ground;
 }
 
 
@@ -259,12 +264,12 @@ bool Player::isOnWall() {
 // Update things like the y position (from gravity)
 // Handle collisions
 void Player::update() {
-    pos_y -= vel_y * DeltaTime.dt; // moves up according to speed, kept constant with frame time doing -= because inverted y
     if (!isOnGround()) {
         vel_y += GRAVITY * DeltaTime.dt; // doing += because inverted y 
     } else if (vel_y < 0.0f) {
         vel_y = 0.0f; // when on the ground with a negitive velocity, resets it.
     }
+    pos_y -= vel_y * DeltaTime.dt; // moves up according to speed, kept constant with frame time doing -= because inverted y
 
     // Clamp X
     this->draw_x = (int)this->pos_x;
@@ -285,7 +290,8 @@ void Player::update() {
 // drawPlayer takes the FEH image for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
 void Player::drawPlayer(int desired_sprite) {
-    (Sprites[desired_sprite]).Draw(draw_x, draw_y); //draw in start position
+    // (Sprites[desired_sprite]).Draw(draw_x, draw_y); //draw in start position
+    LCD.FillRectangle(this->draw_x, this->draw_y - this->height, this->width, this->height);
 }
 
 void Player::updateAnimation(float startTime) {

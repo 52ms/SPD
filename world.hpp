@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string>
+#include <math.h>
 
 #include "Player.hpp" // Getting player position for offsetting the drawing of blocks
 #include "FEHLCD.h" // Drawing
@@ -232,7 +233,13 @@ BlockType asciiToBlock(char letter) {
 
 // https://dev.to/pratyush_mohanty_6b8f2749/the-math-behind-bounding-box-collision-detection-aabb-vs-obbseparate-axis-theorem-1gdn
 bool isColliding(float min_x1, float max_x1, float min_y1, float max_y1, float min_x2, float max_x2, float min_y2, float max_y2) {
+    // # --------- X+
+    // |
+    // |
+    // |
+    // Y+
     return ((min_x1 <= max_x2 && max_x1 >= min_x2) && (min_y1 <= max_y2 && max_y1 >= min_y2));
+    // return ((min_x1 <= max_x2 && max_x1 >= min_x2) && (min_y2 <= max_y1 && max_y2 <= min_y1));
 }
 
 #define BLOCK_SIZE_X 20 // 32 across
@@ -244,8 +251,15 @@ void World::draw() {
         return;
     }
     level_backgrounds[level_num_copy - 1].Draw(0, 0);
+
+    player.is_on_ground = false; // Then detect if the player is touching a block
+
     for (unsigned int i = 0; i < this->level_y_size; ++i) {
         for (unsigned int j = 0; j < this->level_x_size; ++j) {
+
+            // Get absolute position
+            const int block_x = j * BLOCK_SIZE_X;
+            const int block_y = (GAME_SCREEN_HEIGHT - BLOCK_SIZE_Y) - ((this->level_y_size - i - 1) * BLOCK_SIZE_Y);
 
             // Start from bottom then build up
             int place_block_x = j * BLOCK_SIZE_X - player.offset_x;
@@ -287,23 +301,73 @@ void World::draw() {
             }
 
 
-            // Detect collsiosns with player
-            // if (isColliding(player.pos_x, player.pos_x + player.height, player.pos_y, player.pos_y - player.height, )) {
-
-            // }
-
-            switch (asciiToBlock(this->level_dat[i][j])) {
-            case Platform:
+            const BlockType block = asciiToBlock(this->level_dat[i][j]);
+            if (block == Platform) {
                 // printf("Placing platform at (%d, %d)\n", j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y);
+                // Detect collsiosns with player
+                // # --------- X+
+                // |
+                // |
+                // |
+                // Y+
+                const float min_player_x = player.pos_x;
+                const float max_player_x = player.pos_x + player.width;
+                const float min_player_y = player.pos_y - player.height; // Head pos
+                const float max_player_y = player.pos_y; // Feet pos
+
+                const float min_block_x = block_x;
+                const float max_block_x = block_x + BLOCK_SIZE_X;
+                // const float min_block_y = block_y - BLOCK_SIZE_Y;
+                // const float max_block_y = block_y;
+                const float min_block_y = block_y;
+                const float max_block_y = block_y + BLOCK_SIZE_Y;
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
+                    // printf("found collision\n");
+                    // # --------- X+
+                    // |
+                    // |
+                    // |
+                    // Y+
+
+                    // printf("Colliding\n");
+
+                    // Detect which 
+                    float collision_x = fminf(max_player_x - min_block_x, max_block_x - min_player_x);
+                    float collision_y = fminf(max_player_y - min_block_y, max_block_y - min_player_y);
+                    // float collision_y = fminf(min_player_y - max_block_y, max_player_y - min_block_y);
+
+                    if (collision_y < collision_x) {
+                        // Detect top of bottom of block
+                        if (max_player_y - min_block_y < max_block_y - min_player_y) {
+                            // Player on top of block
+                            player.is_on_ground = true;
+                            player.pos_y = min_block_y; // Set feet at top of block
+                        } else {
+                            // Player on bottom of block
+                            player.pos_y = max_block_y + player.height; // Set head at bottom of block 
+                        }
+                    } else {
+                        // Detect left or right collision
+                        if (max_player_x - min_block_x < max_block_x - min_player_x) {
+                            // Collision on left side of block
+
+                            // player.pos_x + player.width = block.x
+                            player.pos_x = min_block_x - player.width;; // set player right to left side of block
+                        } else {
+                            player.pos_x = max_block_x; // Set player left side to right side of block
+                        }
+                    }
+
+                }
+
                 LCD.SetFontColor(0x00aa00);
                 LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
-                break;
-            case Spike:
-                break;
-            case Puddle:
-                break;
-            case Trash:
-                break;
+            } else if (block == Spike) {
+
+            } else if (block == Puddle) {
+
+            } else if (block == Trash) {
+
             }
         }
     }

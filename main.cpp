@@ -119,7 +119,7 @@ int main() {
             player.update();
             player.drawPlayer((player.selected_sprite));
 
-            calcFPS(true); // the true is to show the FPS
+            calcFPS(game.state == Playing); // the true is to show the FPS
 
             if (game.state == Paused) {
                 game.drawPauseMenu();

@@ -7,15 +7,13 @@
 #include <FEHImages.h>
 #include "FEHUtility.h"
 
-void FEHImage::Open(const char *filename)
-{
+void FEHImage::Open(const char* filename) {
 	// Check file extension, if it is a .pic file, use OpenPic
 	if (strstr(filename, ".pic") != NULL || strstr(filename, ".PIC") != NULL)
 	{
 		// Here for legacy compatibility
 		OpenPic(filename);
-	}
-	else if (strstr(filename, ".png") != NULL || strstr(filename, ".PNG") != NULL)
+	} else if (strstr(filename, ".png") != NULL || strstr(filename, ".PNG") != NULL)
 	{
 		// Load image from file
 		tigr = tigrLoadImage(filename);
@@ -24,8 +22,7 @@ void FEHImage::Open(const char *filename)
 			std::cout << CONSOLE_ERR("File [" << CONSOLE_BLUE(filename) << "] failed to open! Please check if it exists and is in the correct directory.\n");
 			return;
 		}
-	}
-	else
+	} else
 	{
 		std::cout << CONSOLE_ERR("File [" << CONSOLE_BLUE(filename) << "] is not a valid image file! Please use a " << CONSOLE_GREEN(".png") << " file\n");
 		return;
@@ -40,8 +37,7 @@ void FEHImage::Open(const char *filename)
 
 // Legacy function to load .pic files
 // Filename is file output by MATLAB to draw. Should end in *FEH.pic
-void FEHImage::OpenPic(const char *filename)
-{
+void FEHImage::OpenPic(const char* filename) {
 	int w, h;
 
 	// Create file stream
@@ -53,8 +49,7 @@ void FEHImage::OpenPic(const char *filename)
 	if (pic.is_open())
 	{
 		pic >> h >> w;
-	}
-	else
+	} else
 		std::cout << "File: " << filename << " did not open!\n";
 
 	tigr = tigrBitmap(w, h);
@@ -76,15 +71,22 @@ void FEHImage::OpenPic(const char *filename)
 }
 
 // x,y are top left location of where to draw picture
-void FEHImage::Draw(int x, int y)
-{
+void FEHImage::Draw(int x, int y) {
 	if (tigr)
 	{
 		// Draw image to LCD
 		tigrBlitAlpha(LCD.screen, tigr, x, y, 0, 0, tigr->w, tigr->h, 1.0);
-	}
-	else
+	} else
 	{
+		std::cout << CONSOLE_ERR("FEHImage::Draw called without a file open.") << std::endl;
+	}
+}
+
+// Made by Ian
+void FEHImage::DrawCropped(int x, int y, int sx, int sy, int w, int h) {
+	if (tigr) {
+		tigrBlitAlpha(LCD.screen, tigr, x, y, sx, sy, w, h, 1.0f);
+	} else {
 		std::cout << CONSOLE_ERR("FEHImage::Draw called without a file open.") << std::endl;
 	}
 }
