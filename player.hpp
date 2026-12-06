@@ -244,7 +244,7 @@ void Player::move(Direction dir) {
         } // if on ground choose walking animation
         else if (vel_y > 0) {
             selected_sprite = JUMP_RIGHT;
-        } // if not on ground, youre falling right
+        } // if not on ground, youre in the air going right
 
         else { selected_sprite = FALL_RIGHT; }
 

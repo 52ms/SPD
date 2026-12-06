@@ -47,6 +47,8 @@ private:
     };
 
     FEHImage level_backgrounds[NUM_LEVELS];
+    
+    
     // Remember:
     // names[10][20] has 10 names -- each name has 20 characters
 
