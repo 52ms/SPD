@@ -168,8 +168,8 @@ void World::loadLevel(unsigned int level_num) {
     // Now we scan for the width of the bottom line
     this->level_x_size = index_end - (last_index_update + 1);
 
-    printf("Level size x: %d\n", this->level_x_size);
-    printf("Level size y: %d\n", this->level_y_size);
+    printf("Level size x: %u\n", this->level_x_size);
+    printf("Level size y: %u\n", this->level_y_size);
 
     // Allocate the level data
     this->level_dat = (char**)malloc(sizeof(char*) * this->level_y_size);
@@ -290,8 +290,8 @@ void World::draw() {
             const int block_y = (GAME_SCREEN_HEIGHT - BLOCK_SIZE_Y) - ((this->level_y_size - i - 1) * BLOCK_SIZE_Y);
 
             // Start from bottom then build up
-            int place_block_x = j * BLOCK_SIZE_X - player.offset_x;
-            int place_block_y = (GAME_SCREEN_HEIGHT - BLOCK_SIZE_Y) - ((this->level_y_size - i - 1) * BLOCK_SIZE_Y) + player.offset_y;
+            int place_block_x = block_x - player.offset_x;
+            int place_block_y = block_y + player.offset_y;
 
             int draw_width = BLOCK_SIZE_X;
             int draw_height = BLOCK_SIZE_Y;
@@ -425,7 +425,7 @@ void World::draw() {
                     // cropped_draw_width -= sx;
                 }
                 if (clip_y_info < 0) {
-                    sy = BLOCK_SIZE_Y - draw_width;
+                    sy = BLOCK_SIZE_Y - draw_height;
                     // cropped_draw_height -= sy;
                 }
 
@@ -434,7 +434,7 @@ void World::draw() {
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
 
                 // "Kill the player"
-                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 15.0f, max_block_x - 15.0f, min_block_y - 10.0f, max_block_y + 0.0f)) {
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y + 3.0f, max_block_y + 0.0f)) {
                     // Restart Level
                     player.resetPos();
                 }
@@ -455,7 +455,7 @@ void World::draw() {
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
 
                 // Prevent jumping on Y axis and slow down X axis
-                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y - 0.0f, max_block_y + 0.0f)) {
+                if (isColliding(min_player_x + 2.5f, max_player_x - 2.5f, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y + 0.0f, max_block_y - 0.0f)) {
                     player.should_fall_through_puddle = true;
                     player.environmental_speed_modifier_x = 0.5f;
                     player.environmental_speed_modifier_y = 0.0f;
@@ -475,9 +475,9 @@ void World::draw() {
                 // LCD.SetFontColor(0x00ff00);
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
 
-                if (player.should_fall_through_puddle) continue;
+                // if (player.should_fall_through_puddle) continue;
                 // Slow the player down
-                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 15.0f, max_block_x - 15.0f, min_block_y - 10.0f, max_block_y + 0.0f)) {
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 15.0f, max_block_x - 15.0f, min_block_y + 0.0f, max_block_y - 0.0f)) {
                     player.environmental_speed_modifier_x = 0.25f;
                     player.environmental_speed_modifier_y = 0.25f;
                 }
@@ -486,7 +486,7 @@ void World::draw() {
                 LCD.SetFontColor(0xffde21);
                 LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
 
-                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y - 0.0f, max_block_y + 0.0f)) {
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y + 0.0f, max_block_y - 0.0f)) {
                     LCD.SetFontScale(0.5);
                     std::string to_write = "Completed Level " + std::to_string(this->level_num_copy);
                     LCD.WriteAt(to_write.c_str(), 100, 0);

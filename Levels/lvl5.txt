@@ -1,6 +1,12 @@
 
 
 
+                                                                                                    XXX            N
+                                                                                                                PXXX
 
+                                                                                                XXXX
 
-################
+                                                            ^
+                                                     ^^^^       XXXX        XXP        XX
+                ^^^^^^          ^^^^^^^^^^^     XXXXXXXXXXXXXXXX####          P        ##XXXXX       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX####################PPPPPPPPPPPPPPPPPPP#######XXXXXXX###################################

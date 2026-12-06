@@ -107,7 +107,7 @@ int main() {
             // prevents movement glitches from running 2 ways at once.
             if (game.state != Paused) {
                 // Coded by Ryan
-                bool up = Keyboard.isPressed(KEY_W);
+                bool up = (Keyboard.isPressed(KEY_W) || Keyboard.isPressed(KEY_SPACE));
                 bool left = Keyboard.isPressed(KEY_A);
                 bool down = Keyboard.isPressed(KEY_S);
                 bool right = Keyboard.isPressed(KEY_D);

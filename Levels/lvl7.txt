@@ -1,5 +1,39 @@
 
+                                                         N
+                                                       XXXXX
+                                                      X#####
+
+                                                                 X
+                                                                X#XX
+
+                                                        XXXX
+                                                  ^     ####
+                                       ^        XXX
+                                       #       X###
+                         XXXX         X#X
+                        X####PPPPPPPPP###
+
+             XXX
+             ###X
+
+                         XXXX
+                         ####
+              XXX
+              ###X
+              ####              ^^^
+                        XXXXXXXX###PPXX
+                 ^^^^^^
+                 XXXXXX                      XXX
+
+                                      XXXXX
+
+                                 ^
+                                 XXX
 
 
+                                       PXX
+                        TT       XXXXPP
+                    XXXXXX
 
-######
+            XX
+XXXXXXXXXXXX##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -203,26 +203,32 @@ void Game::drawMenu() {
         LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
     } else if (this->menu_state == Instructions) {
         // Instructions
+        LCD.SetFontColor(0xffffff);
+        LCD.FillRectangle(0, 0, GAME_SCREEN_WIDTH, 192);
+
         LCD.SetFontColor(0x006400);
         LCD.WriteAt("Instructions: ", 0, 0);
 
+        LCD.SetFontColor(0x006400);
         LCD.SetFontScale(0.5);
         LCD.WriteAt("WASD to Move", 0, 20);
-        LCD.WriteAt("S helps you Fall Faster", 0, 30);
-        LCD.WriteAt("Shift/Ctrl to Dash", 0, 40);
+        LCD.WriteAt("W/Space is Jump", 0, 30);
+        LCD.WriteAt("S helps you Fall Faster", 0, 40);
+        LCD.WriteAt("Shift/Ctrl to Dash", 0, 50);
 
-        LCD.WriteAt("Spikes kill you", 0, 60);
-        LCD.WriteAt("Trash slows you", 0, 70);
-        LCD.WriteAt("You fall through the polluted puddles", 0, 80);
-        LCD.WriteAt("Try to get to the next level (the star)", 0, 90);
+        LCD.WriteAt("Spikes kill you", 0, 70);
+        LCD.WriteAt("Trash slows you", 0, 80);
+        LCD.WriteAt("You fall through the polluted puddles", 0, 90);
+        LCD.WriteAt("Try to get to the next level (the star)", 0, 100);
 
-        LCD.WriteAt("You CANNOT walk through 2 block high gaps", 0, 110);
-        LCD.WriteAt("(So dont even try it buster)", 0, 120);
+        LCD.WriteAt("You CANNOT walk through 2 block high gaps", 0, 120);
+        LCD.WriteAt("(So dont even try it buster)", 0, 130);
+        LCD.WriteAt("You cannot jump while inside of puddles", 0, 140);
+        LCD.WriteAt("Note: Even if any part of your body is in the puddle,", 0, 150);
+        LCD.WriteAt("then you won't be able to jump", 0, 160);
 
-        LCD.WriteAt("You cannot jump while inside of puddles", 0, 130);
-
-        LCD.WriteAt("The goal is to \"Climb\" the mountain", 0, 150);
-        LCD.WriteAt("And to evade trash, spikes, and polluted puddles", 0, 160);
+        LCD.WriteAt("The goal is to \"Climb\" the mountain", 0, 170);
+        LCD.WriteAt("And to evade trash, spikes, and polluted puddles", 0, 180);
 
         LCD.SetFontScale(1.0);
 

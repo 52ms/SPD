@@ -1,5 +1,13 @@
 
-
-
-
-##################
+                                                                                  N
+                        XPPPPP                                                  XXX
+                ^                  XXXX^^^^^^^
+                XX                     XXXXXXX                          XX
+                                               XXX
+                                                                                XPP
+                        XX
+                                                                        XXX
+                                                                XX
+            ^       XX                                          
+            X                                           XX
+XXXXXXXXXXXX#XXXXXXXXXXXXXXXXPPPPPPPPPPPPPPPPPPPPPPPPXXX##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
