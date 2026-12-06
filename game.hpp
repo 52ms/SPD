@@ -197,7 +197,24 @@ void Game::drawMenu() {
         // Instructions
         LCD.SetFontColor(0x006400);
         LCD.WriteAt("Instructions: ", 0, 0);
-        LCD.WriteAt("WASD to move", 0, 20);
+
+        LCD.SetFontScale(0.5);
+        LCD.WriteAt("WASD to Move", 0, 20);
+        LCD.WriteAt("S helps you Fall Faster", 0, 30);
+        LCD.WriteAt("Shift/Ctrl to Dash", 0, 40);
+
+        LCD.WriteAt("Spikes kill you", 0, 60);
+        LCD.WriteAt("Trash slows you", 0, 70);
+        LCD.WriteAt("You fall through the polluted puddles", 0, 80);
+        LCD.WriteAt("Try to get to the next level (the star)", 0, 90);
+
+        LCD.WriteAt("You CANNOT walk through 2 block high gaps", 0, 110);
+        LCD.WriteAt("(So dont even try it buster)", 0, 120);
+
+        LCD.WriteAt("The goal is to \"Climb\" the mountain", 0, 140);
+        LCD.WriteAt("And to evade trash and polluted puddles", 0, 150);
+
+        LCD.SetFontScale(1.0);
 
         // Back Button
         LCD.SetFontColor(0x00ff00);
