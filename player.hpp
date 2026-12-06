@@ -24,6 +24,10 @@
 #define MIN_PLAYER_X 60.0f
 #define MAX_PLAYER_X 160.0f
 
+#define MIN_PLAYER_Y 200.0f // BOTTOM OF THE SCREEN - INVERTED Y AXIS
+#define MAM_PLAYER_Y 40.0f // TOP OF THE SCREEN
+#define PLAYER_SCROLL_Y_HEIGHT 120.0f
+
 #define NUMOFSPRITES 12
 
 typedef enum {
@@ -299,7 +303,12 @@ void Player::update() {
     }
 
     // Clamp Y
-    this->draw_y = (int)this->pos_y;
+    if (this->pos_y < MIN_PLAYER_Y) {
+        this->draw_y = (int)this->pos_y;
+    } else if (this->pos_y > PLAYER_SCROLL_Y_HEIGHT) {
+        this->draw_y = PLAYER_SCROLL_Y_HEIGHT;
+        this->offset_y = this->pos_y - PLAYER_SCROLL_Y_HEIGHT;
+    }
 }
 
 // drawPlayer takes the FEH image for the animation state to draw the character as.
