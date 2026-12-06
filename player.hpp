@@ -117,6 +117,7 @@ public:
     float environmental_speed_modifier_y;
 
     bool is_on_ground;
+    bool should_fall_through_puddle;
 
     void move(Direction);
     bool isInBounds();
@@ -152,6 +153,7 @@ Player::Player() {
     // height = HITBOX_HEIGHT;
 
     is_on_ground = false;
+    should_fall_through_puddle = false;
 
     environmental_speed_modifier_x = 1.0f;
 
@@ -176,7 +178,7 @@ void Player::move(Direction dir) {
     case UP:
         if (isOnGround()) { // if on the ground, allows jump. add OR is on wall/can double jump
 
-            this->vel_y = 3.1f - (0.65 * GRAVITY); // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
+            this->vel_y = (3.1f - (0.65 * GRAVITY)) * this->environmental_speed_modifier_y; // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
             if (last_direction == RIGHT) { //  direction last moved sprite
                 selected_sprite = JUMP_RIGHT;
             } else { selected_sprite = JUMP_LEFT; }
@@ -193,7 +195,7 @@ void Player::move(Direction dir) {
 
     case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
         if (!isOnGround()) { // if not on ground, allow extra downward movement
-            vel_y -= MOVESPEED * DeltaTime.dt; //decreases upward velocity
+            vel_y -= MOVESPEED * DeltaTime.dt * this->environmental_speed_modifier_y; //decreases upward velocity
 
             if ((vel_y < 0) && (last_direction == LEFT)) { // only does falling animations when going down.
                 selected_sprite = FALL_LEFT;
@@ -265,7 +267,7 @@ void Player::move(Direction dir) {
 
 }
 bool Player::isInBounds() { // might be useless... maybe adjust to being within the whole level
-    if ((pos_x <= 320.0f - SPRITE_WIDTH) && (pos_x >= 0.0f) && ((pos_y >= 0.0f) && (pos_y <= 240.0f - SPRITE_HEIGHT))) {
+    if ((draw_x <= 320.0f - SPRITE_WIDTH) && (draw_x >= 0.0f) && ((draw_y >= 0.0f) && (draw_y <= 240.0f + SPRITE_HEIGHT))) {
         return true;
     } else { return false; }
 }
@@ -293,7 +295,7 @@ void Player::update() {
     }
 
     if (!isOnGround()) {
-        vel_y += GRAVITY * DeltaTime.dt; // doing += because inverted y 
+        vel_y += GRAVITY * DeltaTime.dt; // doing += because inverted y -- Gravity is negative
     } else if (vel_y < 0.0f) {
         vel_y = 0.0f; // when on the ground with a negitive velocity, resets it.
     }

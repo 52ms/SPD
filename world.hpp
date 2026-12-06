@@ -254,13 +254,17 @@ bool isColliding(float min_x1, float max_x1, float min_y1, float max_y1, float m
 #define BLOCK_SIZE_Y 20 // 24 up
 
 void World::draw() {
+    level_backgrounds[level_num_copy - 1].Draw(0, 0);
+
     if (this->level_dat == NULL) {
         printf("Error: In function World::draw: level data not loaded\n");
         return;
     }
-    level_backgrounds[level_num_copy - 1].Draw(0, 0);
 
     player.is_on_ground = false; // Then detect if the player is touching a block
+    player.environmental_speed_modifier_x = 1.0f;
+    player.environmental_speed_modifier_y = 1.0f;
+    player.should_fall_through_puddle = false;
 
     for (unsigned int i = 0; i < this->level_y_size; ++i) {
         for (unsigned int j = 0; j < this->level_x_size; ++j) {
@@ -318,10 +322,10 @@ void World::draw() {
 
 
             const BlockType block = asciiToBlock(this->level_dat[i][j]);
-            const float min_player_x = player.pos_x;
-            const float max_player_x = player.pos_x + player.width;
-            const float min_player_y = player.pos_y - player.height; // Head pos
-            const float max_player_y = player.pos_y; // Feet pos
+            const float min_player_x = player.pos_x + 5.0f;
+            const float max_player_x = player.pos_x + player.width - 5.0f;
+            const float min_player_y = player.pos_y - player.height; // Head pos -- has LESS y value than the feet
+            const float max_player_y = player.pos_y; // Feet pos -- has GREATER y value than the feet
 
             const float min_block_x = block_x;
             const float max_block_x = block_x + BLOCK_SIZE_X;
@@ -338,9 +342,24 @@ void World::draw() {
                 // |
                 // |
                 // Y+
+
+                int sx = 0;
+                int sy = 0;
+                if (clip_x_info < 0) {
+                    sx = BLOCK_SIZE_X - draw_width;
+                    // cropped_draw_width -= sx;
+                }
+                if (clip_y_info < 0) {
+                    sy = BLOCK_SIZE_Y - draw_width;
+                    // cropped_draw_height -= sy;
+                }
+                // Added my own custom function to FEHImages.h
+                this->platform.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                // this->platform.DrawCropped(place_block_x, place_block_x, 5, 5, 5, 5);
+                // LCD.SetFontColor(0x00aa00);
+                // LCD.FillRectangle(place
+
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
-
-
                     // printf("Colliding\n");
 
                     // Detect which 
@@ -365,35 +384,14 @@ void World::draw() {
                             // Collision on left side of block
 
                             // player.pos_x + player.width = block.x
-                            player.pos_x = min_block_x - player.width;; // set player right to left side of block
+                            player.pos_x = min_block_x - player.width + 5.0f; // set player right to left side of block
                         } else {
-                            player.pos_x = max_block_x; // Set player left side to right side of block
+                            player.pos_x = max_block_x - 5.0f; // Set player left side to right side of block
                         }
                     }
 
                 }
-
-                int sx = 0;
-                int sy = 0;
-                if (clip_x_info < 0) {
-                    sx = BLOCK_SIZE_X - draw_width;
-                    // cropped_draw_width -= sx;
-                }
-                if (clip_y_info < 0) {
-                    sy = BLOCK_SIZE_Y - draw_width;
-                    // cropped_draw_height -= sy;
-                }
-                // Added my own custom function to FEHImages.h
-                this->platform.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
-                // this->platform.DrawCropped(place_block_x, place_block_x, 5, 5, 5, 5);
-                // LCD.SetFontColor(0x00aa00);
-                // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Spike) {
-                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 15.0f, max_block_x - 15.0f, min_block_y - 10.0f, max_block_y + 0.0f)) {
-                    // Restart Level
-                    player.resetPos();
-                }
-
                 int sx = 0;
                 int sy = 0;
                 if (clip_x_info < 0) {
@@ -408,6 +406,12 @@ void World::draw() {
                 this->spike.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
                 // LCD.SetFontColor(0x444444);
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+
+                // "Kill the player"
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 15.0f, max_block_x - 15.0f, min_block_y - 10.0f, max_block_y + 0.0f)) {
+                    // Restart Level
+                    player.resetPos();
+                }
             } else if (block == Puddle) {
                 int sx = 0;
                 int sy = 0;
@@ -423,6 +427,12 @@ void World::draw() {
                 this->puddle.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
                 // LCD.SetFontColor(0x0000ff);
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y - 0.0f, max_block_y + 0.0f)) {
+                    player.should_fall_through_puddle = true;
+                    player.environmental_speed_modifier_x = 0.5f;
+                    player.environmental_speed_modifier_y = 0.0f;
+                }
             } else if (block == Trash) {
                 int sx = 0;
                 int sy = 0;
@@ -437,7 +447,21 @@ void World::draw() {
                 this->trash.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
                 // LCD.SetFontColor(0x00ff00);
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+
+                if (player.should_fall_through_puddle) continue;
+                // Slow the player down
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 15.0f, max_block_x - 15.0f, min_block_y - 10.0f, max_block_y + 0.0f)) {
+                    player.environmental_speed_modifier_x = 0.25f;
+                    player.environmental_speed_modifier_y = 0.25f;
+                }
             }
+
+            // if (player.should_fall_through_puddle) {
+            //     player.environmental_speed_modifier_x = 0.5f;
+            //     player.environmental_speed_modifier_y = 0.0f;
+            //     // player.vel_y = -25.0f;
+            //     player.is_on_ground = false;
+            // }
         }
     }
 }
