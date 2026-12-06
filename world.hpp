@@ -51,6 +51,7 @@ private:
     // names[10][20] has 10 names -- each name has 20 characters
 
     // Coded by Ian
+    FEHImage ground;
     FEHImage platform;
     FEHImage platform_snowy;
     FEHImage spike;
@@ -77,6 +78,7 @@ World::World() {
         level_backgrounds[i].Open(level_paths[i]);
     }
 
+    ground.Open("./Images/ground.png");
     platform.Open("./Images/platform.png");
     platform_snowy.Open("./Images/platform_snowy.png");
     spike.Open("./Images/spike.png");
@@ -220,6 +222,7 @@ void World::loadLevel(unsigned int level_num) {
 
 // The rest is coded by Ian
 typedef enum {
+    Ground,
     Platform,
     Spike,
     Puddle,
@@ -230,6 +233,9 @@ typedef enum {
 BlockType asciiToBlock(char letter) {
     switch (letter) {
     case '#':
+        return Ground;
+        break;
+    case 'X':
         return Platform;
         break;
     case '^':
@@ -344,7 +350,7 @@ void World::draw() {
             const float min_block_y = block_y;
             const float max_block_y = block_y + BLOCK_SIZE_Y;
 
-            if (block == Platform) {
+            if (block == Platform || block == Ground) {
                 // printf("Placing platform at (%d, %d)\n", j * BLOCK_SIZE_X, i * BLOCK_SIZE_Y);
                 // Detect collsiosns with player
                 // # --------- X+
@@ -363,11 +369,16 @@ void World::draw() {
                     sy = BLOCK_SIZE_Y - draw_width;
                     // cropped_draw_height -= sy;
                 }
-                // Added my own custom function to FEHImages.h
-                if (this->level_num_copy <= 10) {
-                    this->platform.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
-                } else if (this->level_num_copy == 11 || this->level_num_copy == 12) {
-                    this->platform_snowy.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+
+                // Added my own custom function to FEHImages.h to crop images
+                if (block == Platform) {
+                    if (this->level_num_copy <= 10) {
+                        this->platform.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                    } else if (this->level_num_copy == 11 || this->level_num_copy == 12) {
+                        this->platform_snowy.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                    }
+                } else {
+                    this->ground.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
                 }
                 // this->platform.DrawCropped(place_block_x, place_block_x, 5, 5, 5, 5);
                 // LCD.SetFontColor(0x00aa00);

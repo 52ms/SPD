@@ -1,13 +1,9 @@
-    #   #
-    #   #
-    #
-    #
-    #
-      #####
-                ##
-                                          T    PP   ^^
-                      T                 ##############
-  #  #########      ####               #              #
 
-                                                            N
-#########################PPP#####^^^^^##########################
+               XX                                                                   XXXX
+
+                                                                          XXX
+      XX     XXXXXXX                                                                              XXXXX
+                       X     XX      XX                   TT      T T                                   XXXXX
+                             ##      ##            XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                        
+                             ##      ##           X#####################################                         XXXXXXX          XXXX          N
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXX##^^^^^^##XXXXXXXXXXX######################################################################PPPPPPPPPP####XXXXXXXXXXXXXXXXXXXXX
