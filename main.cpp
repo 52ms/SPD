@@ -15,6 +15,22 @@
 // (1) mingw32-make
 // (2) .\game.exe
 
+/*
+*****
+TODO:
+*****
+
+1. Unlocking levels
+2. Player stats
+    - Include a stat about how many levels the player unlocked - i.e. 5/12 levels
+3. Change button colors to something more readable
+4. Crop the images so we dont get the error message of the images being too large
+5. Finish making all levels
+6. Change font colors for the instructions
+
+*/
+
+
 // Include standard headers
 #include <stdint.h>
 #include <stdio.h>
@@ -46,7 +62,6 @@
 
 void updateMouse();  // Used for clearing every frame so we can properly draw to the screen
 
-Game game = Game(); // Contains information about the game state
 float mouse_x = 0, mouse_y = 0;
 bool is_mouse_down = false;
 

@@ -58,7 +58,7 @@ typedef struct {
     int times_died;
     int times_jumped;
     double time_to_complete;
-    int enemies_killed;
+    int enemies_killed; // We cant kill enemies so remove this
     int levels_unlocked;
 } PlayerStats;
 

@@ -57,6 +57,7 @@ public:
     unsigned int height;
 
     int level_to_load;
+    bool should_return_to_game;
 
     void drawMenu();
     void handleMenuActions(float, float, bool);
@@ -66,6 +67,8 @@ public:
 
     void updatePlayerStats(PlayerStats);
 };
+
+Game game = Game();
 
 Game::Game() {
     state = Menu;
@@ -78,6 +81,7 @@ Game::Game() {
     height = 240;
 
     level_to_load = -1;
+    should_return_to_game = false;
 }
 
 Game::Game(unsigned int BG) {
@@ -211,8 +215,10 @@ void Game::drawMenu() {
         LCD.WriteAt("You CANNOT walk through 2 block high gaps", 0, 110);
         LCD.WriteAt("(So dont even try it buster)", 0, 120);
 
-        LCD.WriteAt("The goal is to \"Climb\" the mountain", 0, 140);
-        LCD.WriteAt("And to evade trash and polluted puddles", 0, 150);
+        LCD.WriteAt("You cannot jump while inside of puddles", 0, 130);
+
+        LCD.WriteAt("The goal is to \"Climb\" the mountain", 0, 150);
+        LCD.WriteAt("And to evade trash, spikes, and polluted puddles", 0, 160);
 
         LCD.SetFontScale(1.0);
 

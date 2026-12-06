@@ -10,6 +10,7 @@
 #include "Player.hpp" // Getting player position for offsetting the drawing of blocks
 #include "FEHLCD.h" // Drawing
 #include "FEHImages.h"
+#include "game.hpp"
 
 #ifndef GAME_SCREEN_WIDTH
 #define GAME_SCREEN_WIDTH 320
@@ -20,12 +21,6 @@
 #endif
 
 #define NUM_LEVELS 12
-
-typedef enum {
-
-} Levels;
-
-
 
 class World {
 private:
@@ -55,6 +50,7 @@ private:
     // names[10][20] has 10 names -- each name has 20 characters
 
     FEHImage platform;
+    FEHImage platform_snowy;
     FEHImage spike;
     FEHImage puddle;
     FEHImage trash;
@@ -79,6 +75,7 @@ World::World() {
     }
 
     platform.Open("./Images/platform.png");
+    platform_snowy.Open("./Images/platform_snowy.png");
     spike.Open("./Images/spike.png");
     puddle.Open("./Images/puddle.png");
     trash.Open("./Images/trash.png");
@@ -220,6 +217,7 @@ typedef enum {
     Spike,
     Puddle,
     Trash,
+    NextLevel,
 } BlockType;
 
 BlockType asciiToBlock(char letter) {
@@ -235,6 +233,9 @@ BlockType asciiToBlock(char letter) {
         break;
     case 'T':
         return Trash;
+        break;
+    case 'N':
+        return NextLevel;
         break;
     }
 }
@@ -354,7 +355,11 @@ void World::draw() {
                     // cropped_draw_height -= sy;
                 }
                 // Added my own custom function to FEHImages.h
-                this->platform.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                if (this->level_num_copy <= 10) {
+                    this->platform.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                } else if (this->level_num_copy == 11 || this->level_num_copy == 12) {
+                    this->platform_snowy.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                }
                 // this->platform.DrawCropped(place_block_x, place_block_x, 5, 5, 5, 5);
                 // LCD.SetFontColor(0x00aa00);
                 // LCD.FillRectangle(place
@@ -454,14 +459,30 @@ void World::draw() {
                     player.environmental_speed_modifier_x = 0.25f;
                     player.environmental_speed_modifier_y = 0.25f;
                 }
-            }
+            } else if (block == NextLevel) {
+                LCD.SetFontColor(0xffde21);
+                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
 
-            // if (player.should_fall_through_puddle) {
-            //     player.environmental_speed_modifier_x = 0.5f;
-            //     player.environmental_speed_modifier_y = 0.0f;
-            //     // player.vel_y = -25.0f;
-            //     player.is_on_ground = false;
-            // }
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y - 0.0f, max_block_y + 0.0f)) {
+                    LCD.SetFontScale(0.5);
+                    std::string to_write = "Completed Level " + std::to_string(this->level_num_copy);
+                    LCD.WriteAt(to_write.c_str(), 100, 0);
+                    if (this->level_num_copy < 12) {
+                        LCD.WriteAt("Moving onto next level", 100, 10);
+                    }
+                    LCD.SetFontScale(1.0);
+                    Sleep(2.0f);
+                    player.resetPos();
+                    if (this->level_num_copy < 12) {
+                        this->loadLevel(this->level_num_copy + 1);
+                    } else {
+                        game.state = Menu;
+                        game.menu_state = MainMenu;
+                        // int touch_x, touch_y;
+                        // while (LCD.Touch(&touch_x, &touch_y)); // Wait for mouse release
+                    }
+                }
+            }
         }
     }
 }
