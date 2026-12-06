@@ -276,10 +276,15 @@ void World::draw() {
             int draw_width = BLOCK_SIZE_X;
             int draw_height = BLOCK_SIZE_Y;
 
+            // Is the clipping > or < 0
+            int clip_x_info = 0;
+            int clip_y_info = 0;
+
             // Clip x
             if (place_block_x + BLOCK_SIZE_X > GAME_SCREEN_WIDTH) {
                 if (GAME_SCREEN_WIDTH - place_block_x > 0) {
                     draw_width = GAME_SCREEN_WIDTH - place_block_x;
+                    clip_x_info = 1;
                 } else {
                     continue; // Skip; Off screen
                 }
@@ -287,6 +292,7 @@ void World::draw() {
                 if (place_block_x + BLOCK_SIZE_X > 0) {
                     draw_width = place_block_x + BLOCK_SIZE_X;
                     place_block_x = 0; // Have to move the start draw spot too
+                    clip_x_info = -1;
                 } else {
                     continue; // Skip; Off screen
                 }
@@ -296,6 +302,7 @@ void World::draw() {
             if (place_block_y + BLOCK_SIZE_Y > GAME_SCREEN_HEIGHT) {
                 if (GAME_SCREEN_HEIGHT - place_block_y > 0) {
                     draw_height = GAME_SCREEN_HEIGHT - place_block_y;
+                    clip_y_info = 1;
                 } else {
                     continue; // Skip; Off Screen
                 }
@@ -303,6 +310,7 @@ void World::draw() {
                 if (place_block_y + BLOCK_SIZE_Y > 0) {
                     draw_height = place_block_y + BLOCK_SIZE_Y;
                     place_block_y = 0; // Have to move the start draw spot too
+                    clip_y_info = -1;
                 } else {
                     continue; // Skip; Off screen
                 }
@@ -331,12 +339,7 @@ void World::draw() {
                 // |
                 // Y+
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
-                    // printf("found collision\n");
-                    // # --------- X+
-                    // |
-                    // |
-                    // |
-                    // Y+
+
 
                     // printf("Colliding\n");
 
@@ -370,23 +373,70 @@ void World::draw() {
 
                 }
 
-                this->platform.Draw(place_block_x, place_block_y);
+                int sx = 0;
+                int sy = 0;
+                if (clip_x_info < 0) {
+                    sx = BLOCK_SIZE_X - draw_width;
+                    // cropped_draw_width -= sx;
+                }
+                if (clip_y_info < 0) {
+                    sy = BLOCK_SIZE_Y - draw_width;
+                    // cropped_draw_height -= sy;
+                }
+                // Added my own custom function to FEHImages.h
+                this->platform.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                // this->platform.DrawCropped(place_block_x, place_block_x, 5, 5, 5, 5);
                 // LCD.SetFontColor(0x00aa00);
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Spike) {
-                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
+                if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 15.0f, max_block_x - 15.0f, min_block_y - 10.0f, max_block_y + 0.0f)) {
                     // Restart Level
                     player.resetPos();
                 }
 
-                LCD.SetFontColor(0x444444);
-                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+                int sx = 0;
+                int sy = 0;
+                if (clip_x_info < 0) {
+                    sx = BLOCK_SIZE_X - draw_width;
+                    // cropped_draw_width -= sx;
+                }
+                if (clip_y_info < 0) {
+                    sy = BLOCK_SIZE_Y - draw_width;
+                    // cropped_draw_height -= sy;
+                }
+
+                this->spike.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                // LCD.SetFontColor(0x444444);
+                // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Puddle) {
-                LCD.SetFontColor(0x0000ff);
-                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+                int sx = 0;
+                int sy = 0;
+                if (clip_x_info < 0) {
+                    sx = BLOCK_SIZE_X - draw_width;
+                    // cropped_draw_width -= sx;
+                }
+                if (clip_y_info < 0) {
+                    sy = BLOCK_SIZE_Y - draw_width;
+                    // cropped_draw_height -= sy;
+                }
+
+                this->puddle.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                // LCD.SetFontColor(0x0000ff);
+                // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             } else if (block == Trash) {
-                LCD.SetFontColor(0x00ff00);
-                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+                int sx = 0;
+                int sy = 0;
+                if (clip_x_info < 0) {
+                    sx = BLOCK_SIZE_X - draw_width;
+                    // cropped_draw_width -= sx;
+                }
+                if (clip_y_info < 0) {
+                    sy = BLOCK_SIZE_Y - draw_width;
+                    // cropped_draw_height -= sy;
+                }
+                this->trash.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
+                // LCD.SetFontColor(0x00ff00);
+                // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
             }
         }
     }

@@ -207,12 +207,12 @@ void Player::move(Direction dir) {
 
 
         // this->offset_x = this->pos_x - MIN_PLAYER_X;
-        if (this->offset_x > 0 && this->pos_x >= PLAYER_START_X) {
+        if (this->pos_x > PLAYER_START_X) {
             pos_x -= MOVESPEED * DeltaTime.dt;
         } else {
-            player.offset_x = 0;
+            // player.offset_x = 0;
             player.pos_x = PLAYER_START_X;
-            player.draw_x = PLAYER_START_X;
+            // player.draw_x = PLAYER_START_X;
         }
         // if (pos_x < 0.0f) {
         //     pos_x = 0.0f;

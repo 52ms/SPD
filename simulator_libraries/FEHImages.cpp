@@ -82,7 +82,7 @@ void FEHImage::Draw(int x, int y) {
 	}
 }
 
-// Made by Ian
+// Made by Ian :D
 void FEHImage::DrawCropped(int x, int y, int sx, int sy, int w, int h) {
 	if (tigr) {
 		tigrBlitAlpha(LCD.screen, tigr, x, y, sx, sy, w, h, 1.0f);
