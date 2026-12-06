@@ -69,6 +69,7 @@ int main() {
         } else if (game.state == Playing || game.state == Paused) {
             if (game.level_to_load > 0) {
                 world.loadLevel(game.level_to_load);
+                player.resetPos();
                 game.level_to_load = -1;
             }
 

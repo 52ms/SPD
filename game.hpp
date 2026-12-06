@@ -394,6 +394,11 @@ void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_do
             }
         }
     }
+    this->drawMenu();
+
+    // Wait for mouse to unclick
+    int click_x, click_y;
+    while (LCD.Touch(&click_x, &click_y));
 }
 
 void Game::updatePlayerStats(PlayerStats stats) {

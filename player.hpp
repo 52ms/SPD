@@ -21,7 +21,7 @@
 #define GRAVITY 28*-9.8f
 
 // Remember the screen is 320 x 240
-#define MIN_PLAYER_X 60.0f
+#define MIN_PLAYER_X 30.0f
 #define MAX_PLAYER_X 160.0f
 
 #define MIN_PLAYER_Y 200.0f // BOTTOM OF THE SCREEN - INVERTED Y AXIS
@@ -113,6 +113,9 @@ public:
 
     float vel_y; // Y velocity
 
+    float environmental_speed_modifier_x;
+    float environmental_speed_modifier_y;
+
     bool is_on_ground;
 
     void move(Direction);
@@ -150,6 +153,8 @@ Player::Player() {
 
     is_on_ground = false;
 
+    environmental_speed_modifier_x = 1.0f;
+
     //opens every sprite image into the Sprites Array
     for (int i = 0;i < NUMOFSPRITES;i++) {
         Sprites[i].Open(spritePaths[i]);
@@ -159,9 +164,9 @@ Player::Player() {
 
 void Player::move(Direction dir) {
     dir_copy = dir;
-    if (Keyboard.isPressed({ KEY_SHIFT,KEY_A }) || Keyboard.isPressed({ KEY_SHIFT,KEY_D })) {
+    if (Keyboard.isPressed({ KEY_SHIFT,KEY_A }) || Keyboard.isPressed({ KEY_SHIFT,KEY_D }) || Keyboard.isPressed({ KEY_CONTROL,KEY_A }) || Keyboard.isPressed({ KEY_CONTROL,KEY_D })) {
         MOVESPEED = MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
-    } else if (Keyboard.isPressed({ KEY_SHIFT,KEY_S })) { MOVESPEED = 2.0 * MOVESPEEDMULTIPLIER * SPRINTCONSTANT; } else { MOVESPEED = MOVESPEEDMULTIPLIER; }
+    } else if (Keyboard.isPressed({ KEY_SHIFT,KEY_S }) || Keyboard.isPressed({ KEY_CONTROL,KEY_S })) { MOVESPEED = 2.0 * MOVESPEEDMULTIPLIER * SPRINTCONSTANT; } else { MOVESPEED = MOVESPEEDMULTIPLIER; }
 
     // We want to have the player move until he reaches a position on scren
     // Then we keep the player stationary and move everything else so it gives the illusion of movement
@@ -211,11 +216,11 @@ void Player::move(Direction dir) {
 
 
         // this->offset_x = this->pos_x - MIN_PLAYER_X;
-        if (this->pos_x > PLAYER_START_X) {
-            pos_x -= MOVESPEED * DeltaTime.dt;
+        if (this->pos_x > MIN_PLAYER_X) {
+            pos_x -= MOVESPEED * DeltaTime.dt * this->environmental_speed_modifier_x;
         } else {
             // player.offset_x = 0;
-            player.pos_x = PLAYER_START_X;
+            player.pos_x = MIN_PLAYER_X;
             // player.draw_x = PLAYER_START_X;
         }
         // if (pos_x < 0.0f) {
@@ -236,7 +241,7 @@ void Player::move(Direction dir) {
 
         else { selected_sprite = FALL_RIGHT; }
 
-        pos_x += MOVESPEED * DeltaTime.dt; // calculates and updates how much youve moved based on time, not fps
+        pos_x += MOVESPEED * DeltaTime.dt * this->environmental_speed_modifier_x; // calculates and updates how much youve moved based on time, not fps
         // if (pos_x > 320.0f - SPRITE_WIDTH) {
         //     pos_x = 320.0f - SPRITE_WIDTH; // keeps playr on screen
         // }
@@ -283,6 +288,10 @@ bool Player::isOnWall() {
 // Update things like the y position (from gravity)
 // Handle collisions
 void Player::update() {
+    if (!isInBounds()) {
+        resetPos();
+    }
+
     if (!isOnGround()) {
         vel_y += GRAVITY * DeltaTime.dt; // doing += because inverted y 
     } else if (vel_y < 0.0f) {
@@ -303,11 +312,11 @@ void Player::update() {
     }
 
     // Clamp Y
-    if (this->pos_y < MIN_PLAYER_Y) {
+    if (this->pos_y > PLAYER_SCROLL_Y_HEIGHT) {
         this->draw_y = (int)this->pos_y;
-    } else if (this->pos_y > PLAYER_SCROLL_Y_HEIGHT) {
+    } else {
         this->draw_y = PLAYER_SCROLL_Y_HEIGHT;
-        this->offset_y = this->pos_y - PLAYER_SCROLL_Y_HEIGHT;
+        this->offset_y = PLAYER_SCROLL_Y_HEIGHT - this->pos_y; // Inverted Y axis
     }
 }
 
