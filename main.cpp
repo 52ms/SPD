@@ -19,16 +19,16 @@
 *****
 TODO:
 *****
-
 1. Unlocking levels
 2. Player stats
     - Include a stat about how many levels the player unlocked - i.e. 5/12 levels
 3. Change button colors to something more readable
-4. Crop the images so we dont get the error message of the images being too large
 5. Finish making all levels
 6. Change font colors for the instructions
 
 */
+
+// ALL IMAGES AND SPRITES WERE MADE BY RYAN
 
 
 // Include standard headers
@@ -90,6 +90,7 @@ int main() {
 
             static bool is_esc_pressed = false;
             if (Keyboard.isPressed(KEY_ESCAPE) && !is_esc_pressed) {
+                // Coded by Ryan
                 // Swap paused and playing
                 if (game.state == Playing) {
                     game.state = Paused;
@@ -100,10 +101,12 @@ int main() {
                 // Wait till unpressed
                 is_esc_pressed = true;
             } else if (!Keyboard.isPressed(KEY_ESCAPE)) {
+                // Coded by Ian
                 is_esc_pressed = false;
             }
             // prevents movement glitches from running 2 ways at once.
             if (game.state != Paused) {
+                // Coded by Ryan
                 bool up = Keyboard.isPressed(KEY_W);
                 bool left = Keyboard.isPressed(KEY_A);
                 bool down = Keyboard.isPressed(KEY_S);
@@ -137,6 +140,7 @@ int main() {
             }
             player.drawPlayer((player.selected_sprite));
 
+            // Coded by Ian
             calcFPS(game.state == Playing); // the true is to show the FPS
 
             if (game.state == Paused) {
@@ -152,6 +156,8 @@ int main() {
     return 0;
 }
 
+// Coded by Ian
+// Update the mouse position and whether the mouse is being clicked
 void updateMouse() {
     if (LCD.Touch(&mouse_x, &mouse_y)) {
         is_mouse_down = true;

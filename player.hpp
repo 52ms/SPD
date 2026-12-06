@@ -62,6 +62,7 @@ typedef struct {
     int levels_unlocked;
 } PlayerStats;
 
+// Coded by Ryan
 class Player {
 private:
     float MOVESPEED;
@@ -117,6 +118,7 @@ public:
     float environmental_speed_modifier_y;
 
     bool is_on_ground;
+    bool is_on_wall;
     bool should_fall_through_puddle;
 
     void move(Direction);
@@ -131,6 +133,8 @@ public:
 
 Player player = Player();
 
+// Coded by Ryan
+// Player constructor
 Player::Player() {
     pos_x = PLAYER_START_X;
     pos_y = PLAYER_START_Y;
@@ -153,6 +157,7 @@ Player::Player() {
     // height = HITBOX_HEIGHT;
 
     is_on_ground = false;
+    is_on_wall = false;
     should_fall_through_puddle = false;
 
     environmental_speed_modifier_x = 1.0f;
@@ -164,6 +169,8 @@ Player::Player() {
 
 }
 
+// Coded by Ryan
+// Moves player according to which direction the player should move
 void Player::move(Direction dir) {
     dir_copy = dir;
     if (Keyboard.isPressed({ KEY_SHIFT,KEY_A }) || Keyboard.isPressed({ KEY_SHIFT,KEY_D }) || Keyboard.isPressed({ KEY_CONTROL,KEY_A }) || Keyboard.isPressed({ KEY_CONTROL,KEY_D })) {
@@ -176,7 +183,7 @@ void Player::move(Direction dir) {
     switch (dir) {
 
     case UP:
-        if (isOnGround() && !should_fall_through_puddle) { // if on the ground, allows jump. add OR is on wall/can double jump
+        if ((isOnGround() || isOnWall()) && !should_fall_through_puddle) { // if on the ground, allows jump. add OR is on wall/can double jump
 
             this->vel_y = (3.1f - (0.65 * GRAVITY)) * this->environmental_speed_modifier_y; // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
             if (last_direction == RIGHT) { //  direction last moved sprite
@@ -189,8 +196,6 @@ void Player::move(Direction dir) {
             //
         }
         break;
-
-
 
 
     case DOWN: // checks if player is on the ground, if not, increases fall speed (this + gravity) and chooses the correct animation to display (left or right fall).
@@ -266,6 +271,8 @@ void Player::move(Direction dir) {
     }
 
 }
+
+// Coded by Ryan
 bool Player::isInBounds() { // might be useless... maybe adjust to being within the whole level
     if ((draw_x <= 320.0f - SPRITE_WIDTH) && (draw_x >= 0.0f) && ((draw_y >= 0.0f) && (draw_y <= 240.0f + SPRITE_HEIGHT))) {
         return true;
@@ -273,20 +280,20 @@ bool Player::isInBounds() { // might be useless... maybe adjust to being within 
 }
 
 
-
+// Coded by Ian
+// Returns in player is on ground
 bool Player::isOnGround() {
     // return pos_y >= PLAYER_START_Y; // testing purposes: fake floor at start y
     return this->is_on_ground;
 }
 
-
-
+// Returns if player is on wall -- wall jumping
 bool Player::isOnWall() {
-    return false;
+    return this->is_on_wall;
 }
 
 
-
+// Coded by Ian
 // Update things like the y position (from gravity)
 // Handle collisions
 void Player::update() {
@@ -322,6 +329,7 @@ void Player::update() {
     }
 }
 
+// Coded by Ryan
 // drawPlayer takes the FEH image for the animation state to draw the character as.
 // it then draws it at the class variable x_pos and y_pos 
 // const int diff_x = SPRITE_WIDTH - HITBOX_WIDTH;
@@ -330,6 +338,7 @@ void Player::drawPlayer(int desired_sprite) {
     // LCD.FillRectangle(this->draw_x, this->draw_y - this->height, this->width, this->height);
 }
 
+// Coded by Ryan
 void Player::updateAnimation(float startTime) {
     if (dir_copy != animationDirection) { animationCount = 0, timeNow = TimeNowMSec(); } // if movement changes direction, reset animation count (start at walk)
     switch (dir_copy) { //checks which direction the player is moving this frame.
@@ -347,6 +356,7 @@ void Player::updateAnimation(float startTime) {
     }
 }
 
+// Coded by Ryan
 void Player::resetPos() {
     pos_x = PLAYER_START_X;
     pos_y = PLAYER_START_Y;

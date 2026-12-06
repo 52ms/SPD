@@ -1,6 +1,8 @@
 #ifndef GAME_HPP
 #define GAME_HPP
 
+// Whole file coded by Ian
+
 #include <stdio.h>
 #include <math.h>
 
@@ -70,6 +72,7 @@ public:
 
 Game game = Game();
 
+// Game constructors
 Game::Game() {
     state = Menu;
     menu_state = MainMenu;
@@ -97,6 +100,7 @@ Game::Game(unsigned int BG) {
     level_to_load = -1;
 }
 
+// Draw the main menu
 void Game::drawMenu() {
     if (this->state != Menu) return;
 
@@ -244,6 +248,7 @@ void Game::drawMenu() {
     }
 }
 
+// Detect and handle clicks on the menu accordingly
 void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
     // Handle button clicks on the menus
     if (this->state != Menu) return;
@@ -346,6 +351,7 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
     }
 }
 
+// Draw the pause menu
 void Game::drawPauseMenu() {
     if (this->state != Paused) return;
 
@@ -385,6 +391,7 @@ void Game::drawPauseMenu() {
     LCD.WriteAt("Main Menu", CENTER_POS_X(button_width), BUTTON_SPACING * 4);
 }
 
+// Detect and handle clicks on the pause menu
 void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
     if (this->state != Paused) return;
 
@@ -424,6 +431,7 @@ void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_do
     while (LCD.Touch(&click_x, &click_y));
 }
 
+// Player stats stuff
 void Game::updatePlayerStats(PlayerStats stats) {
     // Copy the player stats so we can draw the stats menu with ease
     this->player_stats.times_died = stats.times_died;

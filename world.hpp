@@ -30,6 +30,7 @@ private:
     unsigned int level_y_size;
 
     int level_num_copy;
+    // Coded by Ryan
     const char* level_paths[NUM_LEVELS] = { // array of all level image paths
         "./Images/level_01.png",
         "./Images/level_02.png",
@@ -49,6 +50,7 @@ private:
     // Remember:
     // names[10][20] has 10 names -- each name has 20 characters
 
+    // Coded by Ian
     FEHImage platform;
     FEHImage platform_snowy;
     FEHImage spike;
@@ -65,6 +67,7 @@ public:
 
 World world = World();
 
+// Coded by Ian
 World::World() {
     level_dat = NULL;
     level_x_size = 0;
@@ -81,10 +84,12 @@ World::World() {
     trash.Open("./Images/trash.png");
 }
 
+// Coded by Ian
 World::~World() {
     this->freeLevelMem();;
 }
 
+// Coded by Ian
 void World::freeLevelMem() {
     if (this->level_dat == NULL) return;
 
@@ -102,6 +107,7 @@ void World::freeLevelMem() {
     this->level_dat = NULL;
 }
 
+// Coded by Ian
 // Note when loading levels, the width of the level depends on the number of characters in the first line
 void World::loadLevel(unsigned int level_num) {
     // Clamp
@@ -212,6 +218,7 @@ void World::loadLevel(unsigned int level_num) {
     free(file_data);
 }
 
+// The rest is coded by Ian
 typedef enum {
     Platform,
     Spike,
@@ -254,6 +261,7 @@ bool isColliding(float min_x1, float max_x1, float min_y1, float max_y1, float m
 #define BLOCK_SIZE_X 20 // 32 across
 #define BLOCK_SIZE_Y 20 // 24 up
 
+// Coded by Ian
 void World::draw() {
     level_backgrounds[level_num_copy - 1].Draw(0, 0);
 
@@ -263,6 +271,7 @@ void World::draw() {
     }
 
     player.is_on_ground = false; // Then detect if the player is touching a block
+    player.is_on_wall = false;
     player.environmental_speed_modifier_x = 1.0f;
     player.environmental_speed_modifier_y = 1.0f;
     player.should_fall_through_puddle = false;
@@ -367,7 +376,8 @@ void World::draw() {
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x, max_block_x, min_block_y, max_block_y)) {
                     // printf("Colliding\n");
 
-                    // Detect which 
+                    // Detect whether to kick the player out on the X or Y direction
+                    // I HAVE A WHOLE NOTESHEET OUTLINING THE COLLISION CODE IF ANY OF YALL TA'S WANT TO SEE
                     float collision_x = fminf(max_player_x - min_block_x, max_block_x - min_player_x);
                     float collision_y = fminf(max_player_y - min_block_y, max_block_y - min_player_y);
                     // float collision_y = fminf(min_player_y - max_block_y, max_player_y - min_block_y);
@@ -433,6 +443,7 @@ void World::draw() {
                 // LCD.SetFontColor(0x0000ff);
                 // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
 
+                // Prevent jumping on Y axis and slow down X axis
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y - 0.0f, max_block_y + 0.0f)) {
                     player.should_fall_through_puddle = true;
                     player.environmental_speed_modifier_x = 0.5f;
@@ -460,6 +471,7 @@ void World::draw() {
                     player.environmental_speed_modifier_y = 0.25f;
                 }
             } else if (block == NextLevel) {
+                // Self explanatory -- move player to next level
                 LCD.SetFontColor(0xffde21);
                 LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
 
