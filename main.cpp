@@ -114,7 +114,7 @@ int main() {
 
                 if (up) {
                     player.move(UP);
-                    player.animationDirection = UP;
+                    player.animationDirection = UP; //used for reseting movement on jumps
                 }
                 if (down) {
                     player.move(DOWN);
@@ -142,6 +142,10 @@ int main() {
 
             // Coded by Ian
             calcFPS(game.state == Playing); // the true is to show the FPS
+            if (game.state == Playing) {
+                player.stats.time_to_complete += DeltaTime.dt;
+                game.updatePlayerStats(player.stats);
+            }
 
             if (game.state == Paused) {
                 game.drawPauseMenu();

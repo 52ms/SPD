@@ -85,6 +85,7 @@ Game::Game() {
 
     level_to_load = -1;
     should_return_to_game = false;
+    player_stats = { 0, 0, 0.0, 1 };
 }
 
 Game::Game(unsigned int BG) {
@@ -98,6 +99,7 @@ Game::Game(unsigned int BG) {
     height = 240;
 
     level_to_load = -1;
+    player_stats = { 0, 0, 0.0, 1 };
 }
 
 // Draw the main menu
@@ -191,9 +193,9 @@ void Game::drawMenu() {
         LCD.WriteRC("Times jumped: ", 3, 0);
         LCD.WriteRC(this->player_stats.times_jumped, 3, 17);
         LCD.WriteRC("Time to Complete: ", 4, 0);
-        LCD.WriteRC(this->player_stats.times_jumped, 4, 17);
-        LCD.WriteRC("Enemies Killed: ", 5, 0);
-        LCD.WriteRC(this->player_stats.enemies_killed, 5, 17);
+        LCD.WriteRC(this->player_stats.time_to_complete, 4, 17);
+        LCD.WriteRC("Levels Unlocked: ", 5, 0);
+        LCD.WriteRC(this->player_stats.levels_unlocked, 5, 17);
         LCD.SetFontScale(1.0);
 
         // Back Button
@@ -437,13 +439,12 @@ void Game::handlePauseMenuActions(float mouse_x, float mouse_y, bool is_mouse_do
     while (LCD.Touch(&click_x, &click_y));
 }
 
-// Player stats stuff
+// Player stats stuff Ian
 void Game::updatePlayerStats(PlayerStats stats) {
     // Copy the player stats so we can draw the stats menu with ease
     this->player_stats.times_died = stats.times_died;
     this->player_stats.times_jumped = stats.times_jumped;
     this->player_stats.time_to_complete = stats.time_to_complete;
-    this->player_stats.enemies_killed = stats.enemies_killed;
     this->player_stats.levels_unlocked = stats.levels_unlocked;
 }
 

@@ -438,6 +438,7 @@ void World::draw() {
                 // "Kill the player"
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y + 3.0f, max_block_y + 0.0f)) {
                     // Restart Level
+                    player.stats.times_died++;
                     player.resetPos();
                 }
             } else if (block == Puddle) {
@@ -499,6 +500,9 @@ void World::draw() {
                     Sleep(2.0f);
                     player.resetPos();
                     if (this->level_num_copy < 12) {
+                        if (player.stats.levels_unlocked < this->level_num_copy + 1) {
+                            player.stats.levels_unlocked = this->level_num_copy + 1;
+                        }
                         this->loadLevel(this->level_num_copy + 1);
                     } else {
                         game.state = Menu;

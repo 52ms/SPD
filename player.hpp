@@ -43,7 +43,7 @@ typedef enum {
     JUMP_RIGHT,
     FALL_LEFT,
     FALL_RIGHT,
-} spriteIndex;
+} spriteIndex; //makes each sprite version callable by name
 
 typedef enum {
     UP,
@@ -58,7 +58,6 @@ typedef struct {
     int times_died;
     int times_jumped;
     double time_to_complete;
-    int enemies_killed; // We cant kill enemies so remove this
     int levels_unlocked;
 } PlayerStats;
 
@@ -76,7 +75,7 @@ private:
 
     int dir_copy;
 
-    const char* spritePaths[NUMOFSPRITES] = {
+    const char* spritePaths[NUMOFSPRITES] = { // has to match the load order I think
         "./Images/stand_left.png",
         "./Images/stand_right.png",
         "./Images/walk1_left.png",
@@ -91,14 +90,13 @@ private:
         "./Images/fall_right.png"
     };
 
-
-    PlayerStats stats;
 public:
     Player();
+    PlayerStats stats;
     FEHImage Sprites[NUMOFSPRITES];
 
     int animationDirection;
-    int walk_Left_animations[4] = { WALK1_LEFT, WALK2_LEFT,  WALK3_LEFT,  WALK2_LEFT };
+    int walk_Left_animations[4] = { WALK1_LEFT, WALK2_LEFT,  WALK3_LEFT,  WALK2_LEFT }; // used for animation cycles
     int walk_Right_animations[4] = { WALK1_RIGHT, WALK2_RIGHT, WALK3_RIGHT, WALK2_RIGHT };
     int selected_sprite;
 
@@ -143,6 +141,7 @@ Player::Player() {
     offset_x = 0.0f;
     offset_y = 0.0f;
     stats = { 0 };
+    stats.levels_unlocked = 1;
     selected_sprite = 0;
     last_direction = RIGHT;
     timeStart = 0;
@@ -170,9 +169,10 @@ Player::Player() {
 }
 
 // Coded by Ryan
-// Moves player according to which direction the player should move
+// Moves player according to which direction is input from main
 void Player::move(Direction dir) {
     dir_copy = dir;
+    //movespeed logic before direction
     if (Keyboard.isPressed({ KEY_SHIFT,KEY_A }) || Keyboard.isPressed({ KEY_SHIFT,KEY_D }) || Keyboard.isPressed({ KEY_CONTROL,KEY_A }) || Keyboard.isPressed({ KEY_CONTROL,KEY_D })) {
         MOVESPEED = MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
     } else if (Keyboard.isPressed({ KEY_SHIFT,KEY_S }) || Keyboard.isPressed({ KEY_CONTROL,KEY_S })) { MOVESPEED = 2.0 * MOVESPEEDMULTIPLIER * SPRINTCONSTANT; } else { MOVESPEED = MOVESPEEDMULTIPLIER; }
@@ -186,6 +186,7 @@ void Player::move(Direction dir) {
         if ((isOnGround() || isOnWall()) && !should_fall_through_puddle) { // if on the ground, allows jump. add OR is on wall/can double jump
 
             this->vel_y = (3.1f - (0.65 * GRAVITY)) * this->environmental_speed_modifier_y; // increases upwards velocity instantly, this is then calculated into position along with gravity when the player is drawn
+            stats.times_jumped++;
             if (last_direction == RIGHT) { //  direction last moved sprite
                 selected_sprite = JUMP_RIGHT;
             } else { selected_sprite = JUMP_LEFT; }
@@ -272,7 +273,7 @@ void Player::move(Direction dir) {
 
 }
 
-// Coded by Ryan
+// Coded by Ryan, adjusted by Ian
 bool Player::isInBounds() { // might be useless... maybe adjust to being within the whole level
     if ((draw_x <= 320.0f - SPRITE_WIDTH) && (draw_x >= 0.0f) && ((draw_y >= 0.0f) && (draw_y <= 240.0f + SPRITE_HEIGHT))) {
         return true;
@@ -283,7 +284,6 @@ bool Player::isInBounds() { // might be useless... maybe adjust to being within 
 // Coded by Ian
 // Returns in player is on ground
 bool Player::isOnGround() {
-    // return pos_y >= PLAYER_START_Y; // testing purposes: fake floor at start y
     return this->is_on_ground;
 }
 
@@ -298,6 +298,7 @@ bool Player::isOnWall() {
 // Handle collisions
 void Player::update() {
     if (!isInBounds()) {
+        stats.times_died++;
         resetPos();
     }
 
@@ -340,7 +341,7 @@ void Player::drawPlayer(int desired_sprite) {
 
 // Coded by Ryan
 void Player::updateAnimation(float startTime) {
-    if (dir_copy != animationDirection) { animationCount = 0, timeNow = TimeNowMSec(); } // if movement changes direction, reset animation count (start at walk)
+    if (dir_copy != animationDirection) { animationCount = 0, timeNow = TimeNowMSec(); } // if movement changes direction, reset animation count (start at walk 1)
     switch (dir_copy) { //checks which direction the player is moving this frame.
     case LEFT:
         selected_sprite = walk_Left_animations[animationCount]; // selects a walking left animation based on the time since the last switch
@@ -349,7 +350,7 @@ void Player::updateAnimation(float startTime) {
         selected_sprite = walk_Right_animations[animationCount]; // selects a walking right animation based on the time since the last switch
         break;
     }
-    if (TimeNowMSec() - startTime >= 120) { // after 100ms have passsed since the last animation state, increments it to the next, creates walking animation
+    if (TimeNowMSec() - startTime >= 120) { // after 120ms have passsed since the last animation state, increments it to the next, creates walking animation
         animationCount++;
         if (animationCount == 4) { animationCount = 0; } // resets loop once max number is hit
         timeNow = TimeNowMSec(); // resets clock so the timer can count again.
