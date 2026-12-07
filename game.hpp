@@ -169,8 +169,11 @@ void Game::drawMenu() {
                     // printf("%c, %c\n", level_num_print[0], level_num_print[1]);
                 }
 
-
-                LCD.SetFontColor(0x00ff00);
+                if (level_num <= player.stats.levels_unlocked) {
+                    LCD.SetFontColor(0x00ff00);
+                } else {
+                    LCD.SetFontColor(0xaaaaaa);
+                }
                 LCD.FillCircle(pos_x, pos_y, level_button_radius);
                 LCD.SetFontColor(0x006400);
                 LCD.WriteAt(level_num_print, pos_x - (level_button_width / 2) + 8, pos_y - (level_button_height / 2) + 6);
@@ -192,7 +195,7 @@ void Game::drawMenu() {
         LCD.WriteRC(this->player_stats.times_died, 2, 17);
         LCD.WriteRC("Times jumped: ", 3, 0);
         LCD.WriteRC(this->player_stats.times_jumped, 3, 17);
-        LCD.WriteRC("Time played: ", 4, 0);
+        LCD.WriteRC("Time played (s): ", 4, 0);
         LCD.WriteRC(this->player_stats.time_played, 4, 17);
         LCD.WriteRC("Levels Unlocked: ", 5, 0);
         LCD.WriteRC(this->player_stats.levels_unlocked, 5, 17);
@@ -330,8 +333,10 @@ void Game::handleMenuActions(float mouse_x, float mouse_y, bool is_mouse_down) {
 
             int button_num = button_num_x + (levels_across * (button_num_y - 1));
 
-            this->level_to_load = button_num;
-            this->state = Playing;
+            if (button_num <= player.stats.levels_unlocked) {
+                this->level_to_load = button_num;
+                this->state = Playing;
+            }
 
             // printf("Button num: %d\n", button_num);
         } else if (this->menu_state == Stats) {

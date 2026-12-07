@@ -528,7 +528,15 @@ void World::draw() {
                             player.stats.levels_unlocked++;
                         }
                     }
+
+                    // Update player stats
+                    // Only increment the levels unlocked if the player is playing the lastest level
+                    if (player.stats.levels_unlocked == this->level_num_copy) {
+                        ++player.stats.levels_unlocked;
+                    }
                     game.updatePlayerStats(player.stats);
+
+                    // Send to next level
                     if (this->level_num_copy < 12) {
                         this->loadLevel(this->level_num_copy + 1);
                     } else {
