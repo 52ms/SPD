@@ -4,22 +4,22 @@
 
 
 
+                                                                                        N
+                                                                                   PPXXXXX
 
+                                                                      XXXXP^PXXX
+                                                              ^  T
+                                                            XXXXXXXX
 
-                                                                              N
-                                                                         PP#####
+                                                  PXXXXXX
 
-                                                             XXXXP^PXXX
-                                                    ^  T
-                                                  XXXXXXXX
+                                                           XXXXXXX
 
-                                          PXXXX
-                                                      ^^
-                                                  #######
-                                      P^  T
-                                    #########
+                                                XXXXXXXXXX
+                                       P^ T
+                                     XXXXXXXX
 
             XX^P^XX         XXPP^XX
-###########
-#         #          ####
-#         #^^^^^^^^^^####PPPPPPP^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+XXXXXXXXXXX
+###########          XXXX
+###########^^^^^^^^^^####PPPPPPP^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

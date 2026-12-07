@@ -85,7 +85,7 @@ Game::Game() {
 
     level_to_load = -1;
     should_return_to_game = false;
-    player_stats = { 0, 0, 0.0, 1 };
+    player_stats = { 0, 0, 0.0, 1, { false } };
 }
 
 Game::Game(unsigned int BG) {
@@ -99,7 +99,7 @@ Game::Game(unsigned int BG) {
     height = 240;
 
     level_to_load = -1;
-    player_stats = { 0, 0, 0.0, 1 };
+    player_stats = { 0, 0, 0.0, 1, { false } };
 }
 
 // Draw the main menu

@@ -20,7 +20,9 @@
 #define GAME_SCREEN_HEIGHT 240
 #endif
 
+#ifndef NUM_LEVELS
 #define NUM_LEVELS 12
+#endif
 
 class World {
 private:
@@ -499,10 +501,15 @@ void World::draw() {
                     LCD.SetFontScale(1.0);
                     Sleep(2.0f);
                     player.resetPos();
-                    if (this->level_num_copy < 12) {
-                        if (player.stats.levels_unlocked < this->level_num_copy + 1) {
-                            player.stats.levels_unlocked = this->level_num_copy + 1;
+                    int level_idx = this->level_num_copy - 1;
+                    if (level_idx >= 0 && level_idx < NUM_LEVELS && !player.stats.completed_levels[level_idx]) {
+                        player.stats.completed_levels[level_idx] = true;
+                        if (player.stats.levels_unlocked < NUM_LEVELS) {
+                            player.stats.levels_unlocked++;
                         }
+                    }
+                    game.updatePlayerStats(player.stats);
+                    if (this->level_num_copy < 12) {
                         this->loadLevel(this->level_num_copy + 1);
                     } else {
                         game.state = Menu;

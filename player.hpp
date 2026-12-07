@@ -54,11 +54,16 @@ typedef enum {
     // No front or back moving bc this is 2d, not 3d
 } Direction;
 
+#ifndef NUM_LEVELS
+#define NUM_LEVELS 12
+#endif
+
 typedef struct {
     int times_died;
     int times_jumped;
     double time_to_complete;
     int levels_unlocked;
+    bool completed_levels[NUM_LEVELS];
 } PlayerStats;
 
 // Coded by Ryan
