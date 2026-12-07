@@ -61,7 +61,7 @@ typedef enum {
 typedef struct {
     int times_died;
     int times_jumped;
-    double time_to_complete;
+    double time_played;
     int levels_unlocked;
     bool completed_levels[NUM_LEVELS];
 } PlayerStats;
@@ -298,7 +298,7 @@ bool Player::isOnWall() {
 }
 
 
-// Coded by Ian
+// Coded by Ryan and Ian
 // Update things like the y position (from gravity)
 // Handle collisions
 void Player::update() {

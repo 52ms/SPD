@@ -85,7 +85,7 @@ Game::Game() {
 
     level_to_load = -1;
     should_return_to_game = false;
-    player_stats = { 0, 0, 0.0, 1, { false } };
+    player_stats = { 0, 0, 0.0, 1,{ false } };
 }
 
 Game::Game(unsigned int BG) {
@@ -99,7 +99,7 @@ Game::Game(unsigned int BG) {
     height = 240;
 
     level_to_load = -1;
-    player_stats = { 0, 0, 0.0, 1, { false } };
+    player_stats = { 0, 0, 0.0, 1,{ false } };
 }
 
 // Draw the main menu
@@ -117,25 +117,25 @@ void Game::drawMenu() {
         // Play
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("Play", CENTER_POS_X(button_width), BUTTON_SPACING);
 
         // Stats
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 2, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("View Stats", CENTER_POS_X(button_width), BUTTON_SPACING * 2);
 
         // Instructions
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 3, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("Instructions", CENTER_POS_X(button_width), BUTTON_SPACING * 3);
 
         // Credits
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 4, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("Credits", CENTER_POS_X(button_width), BUTTON_SPACING * 4);
     } else if (this->menu_state == LevelSelect) {
         // Levels
@@ -172,7 +172,7 @@ void Game::drawMenu() {
 
                 LCD.SetFontColor(0x00ff00);
                 LCD.FillCircle(pos_x, pos_y, level_button_radius);
-                LCD.SetFontColor(0xaaaaf8);
+                LCD.SetFontColor(0x006400);
                 LCD.WriteAt(level_num_print, pos_x - (level_button_width / 2) + 8, pos_y - (level_button_height / 2) + 6);
             }
         }
@@ -180,7 +180,7 @@ void Game::drawMenu() {
         // Back Button
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
     } else if (this->menu_state == Stats) {
         // Stats
@@ -192,16 +192,17 @@ void Game::drawMenu() {
         LCD.WriteRC(this->player_stats.times_died, 2, 17);
         LCD.WriteRC("Times jumped: ", 3, 0);
         LCD.WriteRC(this->player_stats.times_jumped, 3, 17);
-        LCD.WriteRC("Time to Complete: ", 4, 0);
-        LCD.WriteRC(this->player_stats.time_to_complete, 4, 17);
+        LCD.WriteRC("Time played: ", 4, 0);
+        LCD.WriteRC(this->player_stats.time_played, 4, 17);
         LCD.WriteRC("Levels Unlocked: ", 5, 0);
         LCD.WriteRC(this->player_stats.levels_unlocked, 5, 17);
+        LCD.WriteRC("/ 12", 5, 19);
         LCD.SetFontScale(1.0);
 
         // Back Button
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
     } else if (this->menu_state == Instructions) {
         // Instructions
@@ -237,7 +238,7 @@ void Game::drawMenu() {
         // Back Button
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
     } else if (this->menu_state == Credits) {
         // Credits
@@ -245,13 +246,12 @@ void Game::drawMenu() {
         LCD.WriteAt("Made by:", 0, 0);
         LCD.SetFontScale(0.5);
         LCD.WriteAt("Ian Bosinski and Ryan Willike", 0, 20);
-        LCD.WriteAt("Personal thanks to Claudius and Geminius", 0, 30);
         LCD.SetFontScale(1.0);
 
         // Back Button
         LCD.SetFontColor(0x00ff00);
         LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 5, button_width, button_height);
-        LCD.SetFontColor(0xaaaaf8);
+        LCD.SetFontColor(0x006400);
         LCD.WriteAt("Back", CENTER_POS_X(button_width), BUTTON_SPACING * 5);
     }
 }
@@ -371,31 +371,31 @@ void Game::drawPauseMenu() {
     const int BUTTON_SPACING = GAME_SCREEN_HEIGHT / 6; // 40
 
     // Draw pause menu rectange
-    LCD.SetFontColor(0xaaaaf8);
+    LCD.SetFontColor(0x006400);
     LCD.FillRectangle(CENTER_POS_X(pause_menu_width), CENTER_POS_Y(pause_menu_height) - 10, pause_menu_width, pause_menu_height);
 
     // Resume button
     LCD.SetFontColor(0x00ff00);
     LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
+    LCD.SetFontColor(0x006400);
     LCD.WriteAt("Resume", CENTER_POS_X(button_width), BUTTON_SPACING);
 
     // Stats
     LCD.SetFontColor(0x00ff00);
     LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 2, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
+    LCD.SetFontColor(0x006400);
     LCD.WriteAt("View Stats", CENTER_POS_X(button_width), BUTTON_SPACING * 2);
 
     // Stats
     LCD.SetFontColor(0x00ff00);
     LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 3, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
+    LCD.SetFontColor(0x006400);
     LCD.WriteAt("Defenestrate", CENTER_POS_X(button_width), BUTTON_SPACING * 3);
 
     // Main Menu
     LCD.SetFontColor(0x00ff00);
     LCD.FillRectangle(CENTER_POS_X(button_width), BUTTON_SPACING * 4, button_width, button_height);
-    LCD.SetFontColor(0xaaaaf8);
+    LCD.SetFontColor(0x006400);
     LCD.WriteAt("Main Menu", CENTER_POS_X(button_width), BUTTON_SPACING * 4);
 }
 
@@ -444,7 +444,7 @@ void Game::updatePlayerStats(PlayerStats stats) {
     // Copy the player stats so we can draw the stats menu with ease
     this->player_stats.times_died = stats.times_died;
     this->player_stats.times_jumped = stats.times_jumped;
-    this->player_stats.time_to_complete = stats.time_to_complete;
+    this->player_stats.time_played = stats.time_played;
     this->player_stats.levels_unlocked = stats.levels_unlocked;
 }
 

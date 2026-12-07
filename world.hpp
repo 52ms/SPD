@@ -26,6 +26,7 @@
 
 class World {
 private:
+    // Coded by Ian
     char** level_dat;
     // We want levels[y][x];
     unsigned int level_x_size;
@@ -49,8 +50,8 @@ private:
     };
 
     FEHImage level_backgrounds[NUM_LEVELS];
-    
-    
+
+
     // Remember:
     // names[10][20] has 10 names -- each name has 20 characters
 
@@ -61,6 +62,7 @@ private:
     FEHImage spike;
     FEHImage puddle;
     FEHImage trash;
+    FEHImage next_level;
 
     void freeLevelMem();
 public:
@@ -72,7 +74,7 @@ public:
 
 World world = World();
 
-// Coded by Ian
+// Coded by Ian and Ryan
 World::World() {
     level_dat = NULL;
     level_x_size = 0;
@@ -82,12 +84,14 @@ World::World() {
         level_backgrounds[i].Open(level_paths[i]);
     }
 
+    // Open starter images  
     ground.Open("./Images/ground.png");
     platform.Open("./Images/platform.png");
     platform_snowy.Open("./Images/platform_snowy.png");
     spike.Open("./Images/spike.png");
     puddle.Open("./Images/puddle.png");
     trash.Open("./Images/trash.png");
+    next_level.Open("./Images/star.png");
 }
 
 // Coded by Ian
@@ -370,7 +374,8 @@ void World::draw() {
                     // cropped_draw_width -= sx;
                 }
                 if (clip_y_info < 0) {
-                    sy = BLOCK_SIZE_Y - draw_width;
+                    sy = BLOCK_SIZE_Y - draw_height;
+                    printf("sy: %d\n", sy);
                     // cropped_draw_height -= sy;
                 }
 
@@ -428,8 +433,10 @@ void World::draw() {
                     sx = BLOCK_SIZE_X - draw_width;
                     // cropped_draw_width -= sx;
                 }
+
                 if (clip_y_info < 0) {
                     sy = BLOCK_SIZE_Y - draw_height;
+                    // draw_height = 
                     // cropped_draw_height -= sy;
                 }
 
@@ -442,6 +449,7 @@ void World::draw() {
                     // Restart Level
                     player.stats.times_died++;
                     player.resetPos();
+                    ++player.stats.times_died;
                 }
             } else if (block == Puddle) {
                 int sx = 0;
@@ -451,7 +459,7 @@ void World::draw() {
                     // cropped_draw_width -= sx;
                 }
                 if (clip_y_info < 0) {
-                    sy = BLOCK_SIZE_Y - draw_width;
+                    sy = BLOCK_SIZE_Y - draw_height;
                     // cropped_draw_height -= sy;
                 }
 
@@ -473,7 +481,7 @@ void World::draw() {
                     // cropped_draw_width -= sx;
                 }
                 if (clip_y_info < 0) {
-                    sy = BLOCK_SIZE_Y - draw_width;
+                    sy = BLOCK_SIZE_Y - draw_height;
                     // cropped_draw_height -= sy;
                 }
                 this->trash.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
@@ -488,8 +496,20 @@ void World::draw() {
                 }
             } else if (block == NextLevel) {
                 // Self explanatory -- move player to next level
-                LCD.SetFontColor(0xffde21);
-                LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+                // LCD.SetFontColor(0xffde21);
+                // LCD.FillRectangle(place_block_x, place_block_y, draw_width, draw_height);
+
+                int sx = 0;
+                int sy = 0;
+                if (clip_x_info < 0) {
+                    sx = BLOCK_SIZE_X - draw_width;
+                    // cropped_draw_width -= sx;
+                }
+                if (clip_y_info < 0) {
+                    sy = BLOCK_SIZE_Y - draw_height;
+                    // cropped_draw_height -= sy;
+                }
+                this->next_level.DrawCropped(place_block_x, place_block_y, sx, sy, draw_width, draw_height);
 
                 if (isColliding(min_player_x, max_player_x, min_player_y, max_player_y, min_block_x + 5.0f, max_block_x - 5.0f, min_block_y + 0.0f, max_block_y - 0.0f)) {
                     LCD.SetFontScale(0.5);

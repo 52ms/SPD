@@ -7,6 +7,6 @@
                                                                                                 XXXX
 
                                                             ^
-                                                     ^^^^       XXXX        XXP        XX
-                ^^^^^^          ^^^^^^^^^       XXXXXXXXXXXXXXXX####          P        ##XXXXX       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                     ^^^^   #   XXXX        XX         XXX
+                ^^^^^^          ^^^^^^^         XXXXXXXXXXXXXXXX####                   ###XXXX       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX####################PPPPPPPPPPPPPPPPPPP#######XXXXXXX###################################

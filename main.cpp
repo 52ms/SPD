@@ -143,7 +143,7 @@ int main() {
             // Coded by Ian
             calcFPS(game.state == Playing); // the true is to show the FPS
             if (game.state == Playing) {
-                player.stats.time_to_complete += DeltaTime.dt;
+                player.stats.time_played += DeltaTime.dt;
                 game.updatePlayerStats(player.stats);
             }
 
