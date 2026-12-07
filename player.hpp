@@ -177,10 +177,14 @@ Player::Player() {
 // Moves player according to which direction is input from main
 void Player::move(Direction dir) {
     dir_copy = dir;
-    //movespeed logic before direction
-    if (Keyboard.isPressed({ KEY_SHIFT,KEY_A }) || Keyboard.isPressed({ KEY_SHIFT,KEY_D }) || Keyboard.isPressed({ KEY_CONTROL,KEY_A }) || Keyboard.isPressed({ KEY_CONTROL,KEY_D })) {
+    //movespeed logic before direction                                                                                                                                                K
+    if (Keyboard.isPressed({ KEY_SHIFT,KEY_A }) || Keyboard.isPressed({ KEY_SHIFT,KEY_D }) || Keyboard.isPressed({ KEY_CONTROL,KEY_A }) || Keyboard.isPressed({ KEY_CONTROL,KEY_D }) || Keyboard.isPressed({ KEY_SHIFT,KEY_LEFT }) || Keyboard.isPressed({ KEY_SHIFT,KEY_RIGHT }) || Keyboard.isPressed({ KEY_CONTROL,KEY_LEFT }) || Keyboard.isPressed({ KEY_CONTROL,KEY_RIGHT })) {
         MOVESPEED = MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
-    } else if (Keyboard.isPressed({ KEY_SHIFT,KEY_S }) || Keyboard.isPressed({ KEY_CONTROL,KEY_S })) { MOVESPEED = 2.0 * MOVESPEEDMULTIPLIER * SPRINTCONSTANT; } else { MOVESPEED = MOVESPEEDMULTIPLIER; }
+    } else if (Keyboard.isPressed({ KEY_SHIFT,KEY_S }) || Keyboard.isPressed({ KEY_CONTROL,KEY_S }) || Keyboard.isPressed({ KEY_SHIFT,KEY_DOWN }) || Keyboard.isPressed({ KEY_CONTROL,KEY_DOWN })) {
+        MOVESPEED = 2.0 * MOVESPEEDMULTIPLIER * SPRINTCONSTANT;
+    } else {
+        MOVESPEED = MOVESPEEDMULTIPLIER;
+    }
 
     // We want to have the player move until he reaches a position on scren
     // Then we keep the player stationary and move everything else so it gives the illusion of movement

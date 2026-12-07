@@ -375,7 +375,6 @@ void World::draw() {
                 }
                 if (clip_y_info < 0) {
                     sy = BLOCK_SIZE_Y - draw_height;
-                    printf("sy: %d\n", sy);
                     // cropped_draw_height -= sy;
                 }
 

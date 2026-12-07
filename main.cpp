@@ -107,10 +107,14 @@ int main() {
             // prevents movement glitches from running 2 ways at once.
             if (game.state != Paused) {
                 // Coded by Ryan
-                bool up = (Keyboard.isPressed(KEY_W) || Keyboard.isPressed(KEY_SPACE));
-                bool left = Keyboard.isPressed(KEY_A);
-                bool down = Keyboard.isPressed(KEY_S);
-                bool right = Keyboard.isPressed(KEY_D);
+                bool up = (Keyboard.isPressed(KEY_W) || Keyboard.isPressed(KEY_SPACE) || Keyboard.isPressed(KEY_UP));
+                bool left = (Keyboard.isPressed(KEY_A) || Keyboard.isPressed(KEY_LEFT));
+                bool down = (Keyboard.isPressed(KEY_S) || Keyboard.isPressed(KEY_DOWN));
+                bool right = (Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_RIGHT));
+
+                if (Keyboard.isPressed({ KEY_CONTROL }) || Keyboard.isPressed({ KEY_SHIFT })) {
+                    printf("Control or Shift pressed!\n");
+                }
 
                 if (up) {
                     player.move(UP);

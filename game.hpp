@@ -217,7 +217,7 @@ void Game::drawMenu() {
 
         LCD.SetFontColor(0x006400);
         LCD.SetFontScale(0.5);
-        LCD.WriteAt("WASD to Move", 0, 20);
+        LCD.WriteAt("WASD or Arrows to Move", 0, 20);
         LCD.WriteAt("W/Space is Jump", 0, 30);
         LCD.WriteAt("S helps you Fall Faster", 0, 40);
         LCD.WriteAt("Shift/Ctrl to Dash", 0, 50);
